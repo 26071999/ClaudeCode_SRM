@@ -1,0 +1,1 @@
+This is for Claude code sample AI SDLC project 
