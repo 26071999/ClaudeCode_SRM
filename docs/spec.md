@@ -6,17 +6,23 @@ This spec turns `docs/intent.md` into requirements and a design that can be buil
 
 Read these first. Each one is a gap, a conflict or a risk. Each one also says what this spec assumes, so the build can go ahead unless you decide otherwise.
 
-1. **The two brands disagree (decision needed).** `intent.md` describes an indigo and coral brand, with Plus Jakarta Sans and Inter fonts and a `#F8FAFC` background. The brand skill describes Sea Green, Marigold, Coral, Cerulean and Raspberry, with Instrument Sans, Instrument Serif and JetBrains Mono, a `#F0F4F5` background and Midnight ink. `intent.md` says its own brand "takes priority over any general design guidance", but the brand skill is project-specific, and you asked for it here. **This spec uses the brand skill.** If that's the final call, the "Look and feel" section of `intent.md` should be updated to match, so the two documents stop contradicting each other. If indigo and coral should win, only the "Look and feel" section of this spec needs swapping out: the design tokens all live in one place.
-2. **Two brand colours fail the contrast check with white text.** Cerulean `#118AB2` scores 3.96:1 and Raspberry `#EF476F` scores 3.62:1. Normal-size text needs 4.5:1 (WCAG AA). Sea Green and Marigold are also too bright for text on light backgrounds, as the skill itself says. The spec adds darker "text" shades, each checked at 4.8:1 or better (see Look and feel), and uses the bright colours only for fills, chart marks, large text and Midnight-on-colour labels.
-3. **Six pipeline stages, five brand colours.** The skill orders colours for side-by-side series: Sea Green, Marigold, Coral, Cerulean, then Raspberry. Raspberry also means "alert", and using it for a stage would clash with the late-deal warning. **Assumed:** the four open stages use Sea Green, Marigold, Coral and Cerulean in that order, Won uses Midnight, and Lost uses a neutral grey (Slate). So Won is not green. If Won should look like "success", swap New to a neutral and give Won Sea Green.
+**Decided on 2026-12-03:** concerns 1 to 7 are agreed as assumed below. The brand skill is the brand. Won stays Midnight, and swapping colours is not needed for the MVP. There is no `npm start` wrapper. The end-to-end tests run in Chrome only for now. Tooling decisions are also recorded in `docs/TECH_STACK.md`.
+
+1. **The two brands disagree (decided: use the brand skill).** `intent.md` describes an indigo and coral brand, with Plus Jakarta Sans and Inter fonts and a `#F8FAFC` background. The brand skill describes Sea Green, Marigold, Coral, Cerulean and Raspberry, with Instrument Sans, Instrument Serif and JetBrains Mono, a `#F0F4F5` background and Midnight ink. `intent.md` says its own brand "takes priority over any general design guidance", but the brand skill is project-specific, and you asked for it here. **This spec uses the brand skill.** If that's the final call, the "Look and feel" section of `intent.md` should be updated to match, so the two documents stop contradicting each other. If indigo and coral should win, only the "Look and feel" section of this spec needs swapping out: the design tokens all live in one place.
+2. **Two brand colours fail the contrast check with white text.** Cerulean `#118AB2` scores 3.96:1 and Raspberry `#EF476F` scores 3.62:1. Normal-size text needs 4.5:1 (WCAG AA). Sea Green and Marigold are also too bright for text on light backgrounds, as the skill itself says. The spec adds darker "text" shades, each checked at 4.6:1 or better on both white and the `#F0F4F5` page (see Look and feel), and uses the bright colours only for fills, chart marks, large text and Midnight-on-colour labels.
+3. **Six pipeline stages, five brand colours.** The skill orders colours for side-by-side series: Sea Green, Marigold, Coral, Cerulean, then Raspberry. Raspberry also means "alert", and using it for a stage would clash with the late-deal warning. **Assumed:** the four open stages use Sea Green, Marigold, Coral and Cerulean in that order, Won uses Midnight, and Lost uses a neutral grey (Slate). Sea Mist was considered for Lost but is too pale to see as a dot or a tinted pill on white. So Won is not green. If Won should look like "success", swap New to a neutral and give Won Sea Green.
 4. **"Money is always shown with its currency."** The only currency is US dollars. **Assumed:** amounts show as `$48,200`, and short forms on charts show as `$48.2k`. If "with its currency" means the code, use `USD 48,200` instead. It's a one-line change in the money formatter.
-5. **"One command" really needs Node, uv and an install step.** Someone non-technical still has to install Node.js and uv once, and to run `npm install` before `npm run dev` the first time. **Assumed:** `npm run dev` runs `uv sync` on its own (through a `predev` script), and `docs/STATUS.md` will give the steps as "install Node and uv once, then `npm install` and `npm run dev`". If a true single command matters, a `npm start` that also runs `npm install` can be added.
+5. **"One command" really needs Node, uv and an install step.** Someone non-technical still has to install Node.js and uv once, and to run `npm install` before `npm run dev` the first time. **Assumed:** `npm run dev` runs `uv sync` on its own (through a `predev` script), and `docs/STATUS.md` will give the steps as "install Node and uv once, then `npm install` and `npm run dev`". If a true single command matters, a `npm start` that also runs `npm install` can be added. The end-to-end tests also need Google Chrome installed, as `docs/TECH_STACK.md` asks, so `npm test` fails on a machine without it.
 6. **Sample data ages.** The dashboard covers the last 12 months, and deals are meant to look late or due soon. **Assumed:** the seed builds all its dates relative to the day it runs, so a fresh seed always looks alive. A database seeded months ago will drift: follow-ups all become overdue and the charts empty out. `npm run seed` fixes that.
 7. **The funnel needs a definition.** "How much value reaches each stage" can be read more than one way. **Assumed:** for each stage from New to Won, the funnel bar is the total value of deals now at that stage or further along. Lost deals are left out, because we don't know how far they got before being lost (sample data has no full stage history).
 8. **Moving a Won or Lost deal back to an open stage** keeps its close date, as `intent.md` says. That date is usually today or in the past, so the deal can turn "late" straight away. That's correct by the rules, but it may surprise the user. No change is assumed.
 9. **Stage-change entries are not activities.** `intent.md` limits activity types to note, call and email, yet stage changes appear in timelines and recent activity. **Assumed:** they are stored as separate "stage events". They can't be edited or deleted, and they go when their deal is deleted.
 10. **"Today" is the computer's local date.** Close dates and follow-up dates are calendar dates with no time zone. An activity's "when it happened" is a local date and time. Overdue means a follow-up date before today, and late means a close date before today.
 11. **Deals without a close date.** The close date isn't required. **Assumed:** a deal with no close date is never late, and in the deals table it sorts after deals that have one.
+12. **Changing the stage and the probability (or close date) in the same edit.** `intent.md` says a deal takes its new stage's probability when it moves, and a moved-to-Won/Lost deal gets today as its close date. It doesn't say what happens when the user changes the stage and also types a probability or close date in the same save. **Assumed:** a value the user changed in that same form wins over the automatic one. The automatic value only fills in fields the user didn't touch. On the board there is no form, so the automatic values always apply.
+13. **Follow-ups far in the future.** Success criterion 5 says follow-ups show on the dashboard "until they're marked done". A short "next 14 days" window would hide a follow-up set for next quarter. **Assumed:** the dashboard lists every open follow-up, overdue first, then the rest by date, with a "due soon" tag for the next 7 days. The panel scrolls if the list is long.
+14. **Where a deal lands when its stage changes in the edit form.** On the board the user chooses the spot. From the edit form or the deals table there's no spot to choose. **Assumed:** it goes to the top of its new column, the same as a deal added from a column.
+15. **Tests and a running app share ports.** If `npm run dev` is running while `npm test` starts its own app, the two would fight over ports 8000 and 5173. **Assumed:** the end-to-end tests start their own backend on port 8001 and frontend on port 5174, with their own database, so both can run at once.
 
 ## Requirements
 
@@ -24,8 +30,8 @@ Numbered so tests and status notes can point at them. "Must" items come straight
 
 ### R1. Running the app
 
-- R1.1 `npm run dev` starts the backend (FastAPI on `127.0.0.1:8000`) and the frontend (Vite on `127.0.0.1:5173`) together. It works on Mac, Linux and Windows and needs no internet connection.
-- R1.2 Opening `http://localhost:5173` lands on the dashboard.
+- R1.1 `npm run dev` starts the backend (FastAPI on `127.0.0.1:8000`) and the frontend (Vite on port 5173, set to listen on `127.0.0.1` and `localhost`, local machine only) together. It works on Mac, Linux and Windows and needs no internet connection.
+- R1.2 Opening `http://127.0.0.1:5173` (or `http://localhost:5173`) lands on the dashboard. Vite listens on both, so either address works.
 - R1.3 On first start, with no database file, the backend creates the database and fills it with sample data.
 - R1.4 Every change is saved at once in a local SQLite file (`backend/data/accountable.db`), so it's still there after a browser refresh and after a restart.
 - R1.5 `npm run seed` deletes all data and reloads the sample data.
@@ -48,7 +54,9 @@ Fields marked * are required.
   - its probability is reset to the new stage's default, even if it was set by hand before;
   - a stage event "Moved from {old} to {new}" is recorded;
   - if the new stage is Won or Lost, the close date becomes today (it can be edited afterwards);
-  - if the new stage is open, the close date is left as it is.
+  - if the new stage is open, the close date is left as it is;
+  - in the edit form, a probability or close date the user changed in the same save wins over these automatic values (concern 12);
+  - a deal whose stage changed outside the board goes to the top of its new column (concern 14).
 - R2.3 A probability set by hand is kept until the stage changes. Reordering a deal within its own column doesn't count as a stage change.
 - R2.4 **Late deal:** the stage is open (New to Negotiation) and the close date is before today.
 - R2.5 **Expected revenue** of a deal = value × probability ÷ 100.
@@ -61,7 +69,7 @@ Fields marked * are required.
 ### R3. Tables (Organizations, Contacts, Deals)
 
 - R3.1 Each table has a search box that matches as you type, ignoring case, against the main text columns. Organizations match on name, industry and website. Contacts match on name, email, phone, job title and organization name. Deals match on name, organization and contact.
-- R3.2 Clicking a column heading sorts by that column. Click again to reverse, and a third click clears the sort.
+- R3.2 Clicking a column heading sorts by that column. Click again to reverse, and a third click clears the sort. Stage sorts in pipeline order (New to Lost) and contact status in the order lead, qualified, customer, not alphabetically. Money and numbers sort as numbers.
 - R3.3 An "Add" button opens a form in a side panel (a drawer).
 - R3.4 Each row has Edit (opens the same drawer, filled in) and Delete (opens the confirm box). Clicking anywhere else on a row opens the record's page.
 - R3.5 The Contacts table has a status filter: All, Leads, Qualified, Customers. Each option shows its count.
@@ -96,7 +104,7 @@ Fields marked * are required.
 - R6.3 **Deals won and lost per month** (bar chart): the same 12 months, a Won series next to a Lost series.
 - R6.4 **Pipeline by stage** (the pipeline visual): one horizontal bar per open stage, showing total value with expected revenue overlaid in the same hue, and the count of deals.
 - R6.5 **Sales funnel:** for each stage from New to Won, the value that reached that stage or went further (see concern 7). Drawn as tapering bars, with the drop-off between stages shown as a percentage.
-- R6.6 **Follow-ups:** open follow-ups (not done), overdue ones first (Raspberry), then those due in the next 14 days. Each one has a "Done" checkbox and a link to its contact or deal.
+- R6.6 **Follow-ups:** every open follow-up (not done), overdue ones first (Raspberry "Overdue" tag), then the rest by date, with a Marigold "Due soon" tag on those due within 7 days (concern 13). Each one has a "Done" checkbox and a link to its contact or deal. The panel scrolls when the list is long.
 - R6.7 **Recent activity:** the 10 most recent activities and stage events across all records, each linked to its record.
 - R6.8 All figures come from the server's `/api/dashboard` answer, so they match the data, and they refresh after any change. A deal marked Won or a new follow-up shows up as soon as you go back to the dashboard.
 
@@ -119,31 +127,35 @@ Taken from the brand skill. The MVP is light mode only, for screens 1280px wide 
 
 ### Colour tokens
 
+The tokens are Tailwind theme variables, declared once in the `@theme` block of `frontend/src/styles/app.css`. Tailwind turns each `--color-*` variable into utility classes, so `--color-sea-green` gives `bg-sea-green`, `text-sea-green`, `fill-sea-green` and so on. The same value is also a plain CSS variable at runtime, so charts can use `var(--color-sea-green)`.
+
 | Token | Value | Use |
 |---|---|---|
-| `--sea-green` | `#06D6A0` | Primary buttons (Midnight text), active nav marker, main chart series, stage New |
-| `--sea-green-ink` | `#047A5C` | Links and Sea Green text on light backgrounds (5.3:1 on white) |
-| `--marigold` | `#FFC145` | Second chart series, stage Qualified, "due soon" tag (Midnight text) |
-| `--marigold-ink` | `#8A5A00` | Marigold text on light backgrounds (5.9:1) |
-| `--coral` | `#F78C6B` | Third series, stage Proposal, secondary call to action (Midnight text) |
-| `--cerulean` | `#118AB2` | Information, stage Negotiation, fills and large text only |
-| `--cerulean-ink` | `#0E7699` | Cerulean small text, or white text on Cerulean (5.2:1) |
-| `--raspberry` | `#EF476F` | Late and overdue markers, danger fills, chart marks |
-| `--raspberry-ink` | `#C2264B` | Late or overdue text, Delete button with white text (5.7:1) |
-| `--midnight` | `#073B4C` | Body text, headings, sidebar background, stage Won |
-| `--sea-mist` | `#CDD8DB` | Text on the dark sidebar, dividers, stage Lost |
-| `--slate` | `#4A6670` | Secondary text (6.1:1 on white) |
-| `--page` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF` | Cards, panels, tables, drawers |
+| `--color-sea-green` | `#06D6A0` | Primary buttons (Midnight text), active nav marker, main chart series, stage New |
+| `--color-sea-green-ink` | `#047A5C` | Links and Sea Green text on light backgrounds (5.3:1 on white) |
+| `--color-marigold` | `#FFC145` | Second chart series, stage Qualified, "due soon" tag (Midnight text) |
+| `--color-marigold-ink` | `#8A5A00` | Marigold text on light backgrounds (5.9:1) |
+| `--color-coral` | `#F78C6B` | Third series, stage Proposal, secondary call to action (Midnight text) |
+| `--color-cerulean` | `#118AB2` | Information, stage Negotiation, fills and large text only |
+| `--color-cerulean-ink` | `#0E7699` | Cerulean small text, or white text on Cerulean (5.2:1) |
+| `--color-raspberry` | `#EF476F` | Late and overdue markers, danger fills, chart marks |
+| `--color-raspberry-ink` | `#C2264B` | Late or overdue text, Delete button with white text (5.7:1) |
+| `--color-midnight` | `#073B4C` | Body text, headings, sidebar background, stage Won |
+| `--color-sea-mist` | `#CDD8DB` | Text on the dark sidebar (8.3:1 on Midnight), dividers |
+| `--color-slate` | `#4A6670` | Secondary text (6.1:1 on white), stage Lost |
+| `--color-page` | `#F0F4F5` | Page background |
+| `--color-panel` | `#FFFFFF` | Cards, panels, tables, drawers |
+
+Note: Tailwind's built-in `slate` colour scale is replaced by the brand `slate` above. Use the brand colours, not Tailwind's default palette, everywhere in the app.
 
 - Chart series order: Sea Green, Marigold, Coral, Cerulean, Raspberry.
-- Panels are white, rounded (14px radius) and soft-shadowed (`0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 6%)`), with no outline. Panels are separated by shadow and space, never by thin borders or a border on one edge.
+- Panels are white, rounded (14px radius) and soft-shadowed (`0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 6%)`), with no outline. These are theme variables too: `--radius-panel` and `--shadow-panel`, used as `rounded-panel shadow-panel`. Panels are separated by shadow and space, never by thin borders or a border on one edge.
 - No gradient fills, except a very light fade under the revenue line chart.
 
 ### Type
 
 - **Instrument Sans** for headings and body text. **JetBrains Mono** for numbers, money and dates in tables, cards and tiles, with tabular figures so columns line up. **Instrument Serif** is used once, for the short tagline under the dashboard greeting.
-- The fonts are bundled through `@fontsource` npm packages, so they work offline with no Google Fonts call.
+- The fonts are bundled through `@fontsource` npm packages, so they work offline with no Google Fonts call. They are set as the theme's `--font-sans`, `--font-serif` and `--font-mono`, so `font-sans`, `font-serif` and `font-mono` pick them. Numbers use `font-mono tabular-nums`.
 - Scale: page title 28/36 semibold, section title 18/26 semibold, body 14/22, small 12/16. Tile figures are 32px JetBrains Mono.
 
 ### Layout
@@ -151,9 +163,9 @@ Taken from the brand skill. The MVP is light mode only, for screens 1280px wide 
 - A fixed left sidebar, 240px wide, in Midnight, with the wordmark "Accountable" and nav items in Sea Mist: Dashboard, Pipeline, Deals, Contacts, Organizations. The active item is Sea Mist text on a lighter Midnight tint, with a Sea Green dot.
 - The main area has 32px padding and a page header (title, search, primary button) on the page background, with panels below.
 - Dashboard grid: a row of 4 tiles; the line chart (2/3 width) beside follow-ups (1/3); the bar chart beside the pipeline visual; then the funnel beside recent activity.
-- Pipeline: six columns that scroll sideways if the window is narrow. Columns are light panels in the `--page` colour on a white board, each with a 4px stage-colour dot and a heading.
+- Pipeline: six columns that scroll sideways if the window is narrow. Columns are light panels in the page colour (`bg-page`) on a white board, each with a 4px stage-colour dot and a heading.
 - Forms open in a right-hand drawer, 480px wide. Delete confirms are a centred dialog.
-- Stage and status pills: rounded, with a tinted background in the stage colour at 18% and Midnight text, plus a solid dot in the full stage colour. This keeps the text readable for every colour.
+- Stage and status pills: rounded, with a tinted background in the stage colour at 18% (for example `bg-sea-green/18`) and Midnight text, plus a solid dot in the full stage colour. This keeps the text readable for every colour.
 
 ### Words
 
@@ -194,7 +206,7 @@ frontend/
     components/         DataTable, Drawer, ConfirmDialog, Pill, Money, Timeline, ...
     pages/              Dashboard, Pipeline, Deals, DealPage, Contacts, ContactPage, Organizations, OrganizationPage
     lib/                money/date formatting, stage colours
-    styles/             tokens.css (brand tokens), global.css
+    styles/             app.css (Tailwind import, @theme brand tokens, base styles)
 e2e/                    Playwright tests + playwright.config.ts
 ```
 
@@ -245,9 +257,16 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | Toasts | Sonner |
 | Icons | Lucide |
 | Dates | date-fns |
+| Styling | Tailwind CSS v4 (`tailwindcss`, `@tailwindcss/vite`) |
+| Joining conditional classes | `clsx` + `tailwind-merge` (one `cn()` helper in `lib/`) |
 | Fonts | `@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` |
 
-- Styling uses plain CSS with the tokens in `styles/tokens.css` (CSS custom properties) and CSS Modules per component. That keeps the brand in one file (see concern 1).
+- **Styling uses Tailwind CSS v4.** It is added through the `@tailwindcss/vite` plugin in `vite.config.ts`, so there is no `tailwind.config.js` and no PostCSS setup. `styles/app.css` holds `@import "tailwindcss";`, the `@theme` block with every brand token (colours, fonts, panel radius and shadow), and a few base styles (page background, body text colour). That keeps the brand in one file (see concern 1).
+- Components style themselves with utility classes in their JSX, for example `<div className="rounded-panel bg-panel p-6 shadow-panel">`. For a .NET reader: think of it as a ready-made set of small CSS classes, like Bootstrap's `p-3` or `text-muted`, but generated from our own theme and with only the classes actually used ending up in the build.
+- Repeated looks (buttons, pills, panels, inputs) live in small React components such as `Button`, `Pill` and `Panel`, not in copied class lists. Use `cn()` to merge a component's classes with extra ones passed in.
+- Use only theme colours (`bg-sea-green`, `text-raspberry-ink`, and so on), never raw hex values or Tailwind's default palette in components. Thin borders and gradient utilities are not used, matching the panel rule above.
+- Radix UI parts have no styles of their own, so they are styled with Tailwind classes too, using `data-[state=open]:` variants for open and closed states.
+- Recharts draws SVG, so chart colours are passed as `var(--color-sea-green)` and so on, read from the same theme.
 - Routes: `/` (dashboard), `/pipeline`, `/deals`, `/deals/:id`, `/contacts`, `/contacts/:id`, `/organizations`, `/organizations/:id`.
 - After any save, the related queries are refreshed (invalidated), so tables, record pages and the dashboard stay in step.
 - The pipeline keeps a local copy of the columns while dragging. On drop it updates the columns and totals at once, calls `POST /deals/{id}/move`, and on failure restores the old order and shows a toast.
@@ -264,14 +283,14 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 
 - **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, dashboard figures against a small known data set (12-month buckets, funnel, overdue), validation errors. Each test gets a fresh temporary database.
 - **Frontend (Vitest):** money and date formatting, late and expected-revenue rules, column totals after a simulated move, table search and sort helpers.
-- **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** `webServer` starts the backend with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend. Covers the success criteria in `intent.md`: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; no console errors on any page.
+- **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** `webServer` starts the backend on port 8001 with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend on port 5174 proxying to it (concern 15). Covers the success criteria in `intent.md`: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; no console errors on any page.
 - Passing tests isn't the finish line. Criterion 8 in `intent.md` also needs a hands-on run-through in a real browser, checking each screen by eye.
 
 ## Build order
 
 1. Scaffold: root `package.json`, workspaces, `pyproject.toml`, the three commands working on an empty app.
 2. Backend: tables, rules, services, API and seed, with pytest.
-3. Frontend shell: tokens, fonts, sidebar, routing, shared components.
+3. Frontend shell: Tailwind setup and the `@theme` brand tokens, fonts, sidebar, routing, shared components.
 4. Organizations, Contacts and Deals tables and record pages, plus activities and timelines.
 5. Pipeline board.
 6. Dashboard.
