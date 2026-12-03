@@ -8,6 +8,8 @@ Read these first. Each one is a gap, a conflict or a risk. Each one also says wh
 
 **Decided on 2026-12-03:** concerns 1 to 7 are agreed as assumed below. The brand skill is the brand. Won stays Midnight, and swapping colours is not needed for the MVP. There is no `npm start` wrapper. The end-to-end tests run in Chrome only for now. Tooling decisions are also recorded in `docs/TECH_STACK.md`.
 
+**Design chosen on 2026-12-03:** of the three mockups in `docs/mockups/`, the look of mockup C (narrow icon rail, Midnight summary band, stacked "pipeline by stage" bar) was picked. Feedback on it: the screens must work as a connected app (clicking Pipeline in the rail must open the board), and the dashboard needs a pie chart. Mockup D (`docs/mockups/d-final/`) applies that feedback, was approved as the final design, and is the reference for the build. The Layout section below, R5.4, R6.4, R6.9 and R6.10 follow it. Concern 16 covers the pie chart's data.
+
 1. **The two brands disagree (decided: use the brand skill).** `intent.md` describes an indigo and coral brand, with Plus Jakarta Sans and Inter fonts and a `#F8FAFC` background. The brand skill describes Sea Green, Marigold, Coral, Cerulean and Raspberry, with Instrument Sans, Instrument Serif and JetBrains Mono, a `#F0F4F5` background and Midnight ink. `intent.md` says its own brand "takes priority over any general design guidance", but the brand skill is project-specific, and you asked for it here. **This spec uses the brand skill.** If that's the final call, the "Look and feel" section of `intent.md` should be updated to match, so the two documents stop contradicting each other. If indigo and coral should win, only the "Look and feel" section of this spec needs swapping out: the design tokens all live in one place.
 2. **Two brand colours fail the contrast check with white text.** Cerulean `#118AB2` scores 3.96:1 and Raspberry `#EF476F` scores 3.62:1. Normal-size text needs 4.5:1 (WCAG AA). Sea Green and Marigold are also too bright for text on light backgrounds, as the skill itself says. The spec adds darker "text" shades, each checked at 4.6:1 or better on both white and the `#F0F4F5` page (see Look and feel), and uses the bright colours only for fills, chart marks, large text and Midnight-on-colour labels.
 3. **Six pipeline stages, five brand colours.** The skill orders colours for side-by-side series: Sea Green, Marigold, Coral, Cerulean, then Raspberry. Raspberry also means "alert", and using it for a stage would clash with the late-deal warning. **Assumed:** the four open stages use Sea Green, Marigold, Coral and Cerulean in that order, Won uses Midnight, and Lost uses a neutral grey (Slate). Sea Mist was considered for Lost but is too pale to see as a dot or a tinted pill on white. So Won is not green. If Won should look like "success", swap New to a neutral and give Won Sea Green.
@@ -23,6 +25,7 @@ Read these first. Each one is a gap, a conflict or a risk. Each one also says wh
 13. **Follow-ups far in the future.** Success criterion 5 says follow-ups show on the dashboard "until they're marked done". A short "next 14 days" window would hide a follow-up set for next quarter. **Assumed:** the dashboard lists every open follow-up, overdue first, then the rest by date, with a "due soon" tag for the next 7 days. The panel scrolls if the list is long.
 14. **Where a deal lands when its stage changes in the edit form.** On the board the user chooses the spot. From the edit form or the deals table there's no spot to choose. **Assumed:** it goes to the top of its new column, the same as a deal added from a column.
 15. **Tests and a running app share ports.** If `npm run dev` is running while `npm test` starts its own app, the two would fight over ports 8000 and 5173. **Assumed:** the end-to-end tests start their own backend on port 8001 and frontend on port 5174, with their own database, so both can run at once.
+16. **What the pie chart shows.** The feedback asked for a pie chart but not what it shows. "Pipeline by stage" already shows how open value splits by stage, so a stage pie would repeat it. **Assumed:** the pie shows **revenue won in the last 12 months by the organization's industry**, which nothing else on the dashboard shows. It uses the same Won deals and 12 months as the revenue line chart (R6.2), so the pie's total always equals that chart's total. The four biggest industries get their own slice. Everything else, including deals with no organization or an organization with no industry, goes into "Other". Industry is free text, so values are grouped after trimming spaces and ignoring case ("retail" and "Retail " count as one). If another split is wanted (for example open pipeline by industry, or deals by stage), only the dashboard query and the chart title change.
 
 ## Requirements
 
@@ -93,7 +96,7 @@ Fields marked * are required.
 - R5.1 There is one column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost.
 - R5.2 A card shows the deal name, the organization, the value, the probability and the close date. A late card gets a Raspberry "Late" pill and a Raspberry date.
 - R5.3 Dragging a card to another column changes its stage and applies R2.2. Dragging within a column changes its place. A card can be dropped at any position, and it stays there after a refresh.
-- R5.4 The board header shows the **total value and expected revenue of open deals** (New to Negotiation). Each column header shows its count, total value and expected revenue. All of them update the moment a card is dropped, before the server replies (an optimistic update), and roll back with an error message if the save fails.
+- R5.4 The board header shows the **total value and expected revenue of open deals** (New to Negotiation), the open deal count and the late count, with the same stacked "pipeline by stage" bar as the dashboard (R6.4) and a short keyboard hint for R5.6. Each column header shows its count, total value, expected revenue and a small bar of expected revenue as a share of the column's value. All of them update the moment a card is dropped, before the server replies (an optimistic update), and roll back with an error message if the save fails.
 - R5.5 Each column has a "+ Add deal" button that opens the deal form with that stage already chosen. The new deal goes to the top of the column.
 - R5.6 Dragging also works with the keyboard (focus a card, press Space, use the arrow keys, press Space to drop).
 
@@ -102,11 +105,19 @@ Fields marked * are required.
 - R6.1 **Headline tiles:** open pipeline value, expected revenue (open deals), won this month (with the change against last month), and follow-ups overdue.
 - R6.2 **Revenue won, last 12 months** (line chart): revenue from Won deals by the month of their close date. It covers 12 months, up to and including the current month, and months with nothing won show as 0.
 - R6.3 **Deals won and lost per month** (bar chart): the same 12 months, a Won series next to a Lost series.
-- R6.4 **Pipeline by stage** (the pipeline visual): one horizontal bar per open stage, showing total value with expected revenue overlaid in the same hue, and the count of deals.
+- R6.4 **Pipeline by stage** (the pipeline visual): one stacked horizontal bar across the panel, split into the four open stages in stage colours, each part as wide as its share of open value. Under it, one entry per stage: name, deal count, share in %, total value and expected revenue.
 - R6.5 **Sales funnel:** for each stage from New to Won, the value that reached that stage or went further (see concern 7). Drawn as tapering bars, with the drop-off between stages shown as a percentage.
 - R6.6 **Follow-ups:** every open follow-up (not done), overdue ones first (Raspberry "Overdue" tag), then the rest by date, with a Marigold "Due soon" tag on those due within 7 days (concern 13). Each one has a "Done" checkbox and a link to its contact or deal. The panel scrolls when the list is long.
 - R6.7 **Recent activity:** the 10 most recent activities and stage events across all records, each linked to its record.
 - R6.8 All figures come from the server's `/api/dashboard` answer, so they match the data, and they refresh after any change. A deal marked Won or a new follow-up shows up as soon as you go back to the dashboard.
+- R6.9 **Revenue won by industry** (a donut-style pie chart, concern 16): revenue from Won deals with a close date in the same 12 months as R6.2, grouped by the organization's industry. Up to four industry slices plus "Other", in the chart series colours (Sea Green, Marigold, Coral, Cerulean) with Slate for Other. The centre shows the total. A legend beside it lists each slice with its value and share in %. Hovering a slice or a legend row highlights the slice and shows its name, value and share in the centre.
+- R6.10 **The dashboard works as a way into the app, not only as a report:**
+  - The left rail goes to every page (Dashboard, Pipeline, Deals, Contacts, Organizations) on one click, with the current page marked.
+  - The open pipeline and expected revenue tiles open the pipeline board, and "won this month" opens it at the Won column. The overdue tile scrolls to the follow-ups panel.
+  - Each part of the "pipeline by stage" bar, and each stage entry under it, opens the board at that stage's column (`/pipeline#proposal`).
+  - Deal and contact names in follow-ups and recent activity link to their record pages.
+  - The line and bar charts show a tooltip on hover with the month and its figures.
+  - "Add deal" in the top bar opens the deal form from any page.
 
 ### R7. Sample data
 
@@ -140,8 +151,8 @@ The tokens are Tailwind theme variables, declared once in the `@theme` block of 
 | `--color-cerulean-ink` | `#0E7699` | Cerulean small text, or white text on Cerulean (5.2:1) |
 | `--color-raspberry` | `#EF476F` | Late and overdue markers, danger fills, chart marks |
 | `--color-raspberry-ink` | `#C2264B` | Late or overdue text, Delete button with white text (5.7:1) |
-| `--color-midnight` | `#073B4C` | Body text, headings, sidebar background, stage Won |
-| `--color-sea-mist` | `#CDD8DB` | Text on the dark sidebar (8.3:1 on Midnight), dividers |
+| `--color-midnight` | `#073B4C` | Body text, headings, rail and summary band background, stage Won |
+| `--color-sea-mist` | `#CDD8DB` | Text on the dark rail and band (8.3:1 on Midnight), dividers |
 | `--color-slate` | `#4A6670` | Secondary text (6.1:1 on white), stage Lost |
 | `--color-page` | `#F0F4F5` | Page background |
 | `--color-panel` | `#FFFFFF` | Cards, panels, tables, drawers |
@@ -160,10 +171,18 @@ Note: Tailwind's built-in `slate` colour scale is replaced by the brand `slate` 
 
 ### Layout
 
-- A fixed left sidebar, 240px wide, in Midnight, with the wordmark "Accountable" and nav items in Sea Mist: Dashboard, Pipeline, Deals, Contacts, Organizations. The active item is Sea Mist text on a lighter Midnight tint, with a Sea Green dot.
-- The main area has 32px padding and a page header (title, search, primary button) on the page background, with panels below.
-- Dashboard grid: a row of 4 tiles; the line chart (2/3 width) beside follow-ups (1/3); the bar chart beside the pipeline visual; then the funnel beside recent activity.
-- Pipeline: six columns that scroll sideways if the window is narrow. Columns are light panels in the page colour (`bg-page`) on a white board, each with a 4px stage-colour dot and a heading.
+The reference is mockup D in `docs/mockups/d-final/` (open `dashboard.html` in a browser; it is clickable).
+
+- **Left rail:** a fixed icon rail, 88px wide, in Midnight. A Sea Green "A" mark on top, then one item per page (icon over a short label in Sea Mist): Dashboard, Pipeline, Deals, Contacts, Orgs. The active item is white on a lighter Midnight tint, with its icon in Sea Green. Each item has its full name as a tooltip.
+- **Top bar** on every page: where you are ("Accountable / Pipeline"), a search box and the primary "Add deal" button. The main area has 28px to 32px padding, with panels below on the page background.
+- **Dashboard, top to bottom:**
+  1. A Midnight summary band (22px radius): the date, "Good morning" greeting, the Instrument Serif tagline, which says how many deals are late, and the four headline tiles (R6.1) as lighter Midnight tiles with Sea Mist labels, white figures and a coloured dot per tile.
+  2. Pipeline by stage (R6.4), full width.
+  3. Revenue won line chart (3/5) beside revenue won by industry (2/5, R6.9).
+  4. Deals won and lost beside the sales funnel (half and half).
+  5. Follow-ups beside recent activity (half and half).
+- **Pipeline:** a summary panel with the open totals and the stacked stage bar (R5.4), then six columns that scroll sideways if the window is narrow. Each column has a white header panel (stage-colour square, name, count pill, value, expected, small bar), an "Add deal" button, then white cards on the page background. A card shows name, organization, value, probability and close date as small mono chips. A late card swaps the date chip for a Raspberry "Late" pill and adds "Was due {date}" in Raspberry. While dragging, a Sea Green slot shows where the card will land. A card picked up with the keyboard gets a Cerulean ring.
+- **Feedback:** short toasts (bottom right, Midnight) confirm moves ("Dock scheduling moved to Negotiation. Probability is now 80%."), adds and "Mark done", with Undo on "Mark done".
 - Forms open in a right-hand drawer, 480px wide. Delete confirms are a centred dialog.
 - Stage and status pills: rounded, with a tinted background in the stage colour at 18% (for example `bg-sea-green/18`) and Midnight text, plus a solid dot in the full stage colour. This keeps the text readable for every colour.
 
@@ -238,7 +257,7 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | `POST /deals/{id}/move` | Body `{stage, index}`. Moves the deal on the board, applies R2.2 if the stage changed, and returns the updated deal. |
 | `GET /deals/{id}/delete-impact` | Counts for the confirm box. |
 | `POST /activities`, `PUT/DELETE /activities/{id}` | CRUD. `PATCH /activities/{id}` with `{done}` for the checkbox. |
-| `GET /dashboard` | Tiles, 12-month series, pipeline by stage, funnel, follow-ups, recent activity. |
+| `GET /dashboard` | Tiles, 12-month series, pipeline by stage, funnel, revenue won by industry (top four plus Other), follow-ups, recent activity. |
 
 - Lists are small (tens to hundreds of rows), so list endpoints return every row. Search and sort happen in the browser table.
 - Every deal in a response carries the computed `expected_revenue` and `is_late`, so the frontend never works these out on its own for display. The board's optimistic totals use the same `rules` in `frontend/src/lib/rules.ts`, which is unit-tested to match the backend.
@@ -250,7 +269,7 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | Routing | React Router |
 | Server data, cache, optimistic updates | TanStack Query |
 | Tables (search, sort) | TanStack Table |
-| Charts | Recharts |
+| Charts | Recharts (`LineChart`, `BarChart`, `PieChart` with an inner radius for the donut, `Tooltip`) |
 | Drag and drop board | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) |
 | Forms and validation | React Hook Form + Zod |
 | Dialogs, drawers, selects, checkboxes | Radix UI primitives |
@@ -281,16 +300,16 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 
 ### Tests
 
-- **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, dashboard figures against a small known data set (12-month buckets, funnel, overdue), validation errors. Each test gets a fresh temporary database.
+- **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, dashboard figures against a small known data set (12-month buckets, funnel, overdue, industry grouping with top four plus Other and its total equal to the 12-month revenue), validation errors. Each test gets a fresh temporary database.
 - **Frontend (Vitest):** money and date formatting, late and expected-revenue rules, column totals after a simulated move, table search and sort helpers.
-- **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** `webServer` starts the backend on port 8001 with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend on port 5174 proxying to it (concern 15). Covers the success criteria in `intent.md`: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; no console errors on any page.
+- **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** `webServer` starts the backend on port 8001 with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend on port 5174 proxying to it (concern 15). Covers the success criteria in `intent.md`: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; every rail item opens its page; dashboard tiles and stage-bar parts open the board at the right column; the industry pie shows and its centre changes on hover; no console errors on any page.
 - Passing tests isn't the finish line. Criterion 8 in `intent.md` also needs a hands-on run-through in a real browser, checking each screen by eye.
 
 ## Build order
 
 1. Scaffold: root `package.json`, workspaces, `pyproject.toml`, the three commands working on an empty app.
 2. Backend: tables, rules, services, API and seed, with pytest.
-3. Frontend shell: Tailwind setup and the `@theme` brand tokens, fonts, sidebar, routing, shared components.
+3. Frontend shell: Tailwind setup and the `@theme` brand tokens, fonts, icon rail and top bar, routing, shared components (toast, drawer, tooltip).
 4. Organizations, Contacts and Deals tables and record pages, plus activities and timelines.
 5. Pipeline board.
 6. Dashboard.

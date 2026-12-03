@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C · Dashboard</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<link rel="stylesheet" href="c.css">
+</head>
+<body>
+<nav class="rail" data-render="rail" data-active="dashboard"></nav>
+<main class="main">
+  <div class="topbar">
+    <div class="crumb">Accountable / <b>Dashboard</b></div>
+    <div class="head-actions">
+      <label class="search"><span data-render="icon-search"></span>Search everything</label>
+      <button class="btn btn-primary"><span data-render="icon-plus"></span>Add deal</button>
+    </div>
+  </div>
+
+  <section class="band">
+    <div>
+      <div class="date">Thursday, December 3</div>
+      <h1>Good morning, Sam</h1>
+      <p class="tagline">Four deals are past their close date.</p>
+    </div>
+    <div class="band-tiles" data-render="bandtiles"></div>
+  </section>
+
+  <section class="panel pad">
+    <div class="ph"><div class="panel-title">Pipeline by stage</div><span class="small muted">Share of open value, with expected revenue below</span></div>
+    <div data-render="share"></div>
+  </section>
+
+  <section class="row r-3-2">
+    <div class="panel pad">
+      <div class="ph"><div><div class="panel-title">Revenue won, last 12 months</div><div class="small muted">$388,350 so far this year</div></div></div>
+      <div data-render="line"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Deals won and lost</div>
+        <div class="legend"><span style="--c:var(--sea-green)"><i></i>Won</span><span style="--c:var(--marigold)"><i></i>Lost</span></div></div>
+      <div data-render="wonlost"></div>
+    </div>
+  </section>
+
+  <section class="row r-1-1-1">
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Follow-ups</div><span class="tag-late">5 overdue</span></div>
+      <div data-render="followups"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Recent activity</div></div>
+      <div data-render="activity"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Sales funnel</div></div>
+      <div data-render="funnel"></div>
+    </div>
+  </section>
+</main>
+<script src="../shared/data.js"></script>
+<script src="c.js"></script>
+</body>
+</html>

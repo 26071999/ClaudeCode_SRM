@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B · Dashboard</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<link rel="stylesheet" href="b.css">
+</head>
+<body>
+<aside class="side" data-render="nav" data-active="dashboard"></aside>
+<main class="main">
+  <header class="head">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="tagline">Good morning, Sam. Here is your week in sales.</p>
+    </div>
+    <div class="head-actions">
+      <label class="search"><span data-render="icon-search"></span>Search</label>
+      <button class="btn btn-quiet" style="background:var(--panel);box-shadow:var(--shadow-panel)"><span data-render="icon-plus"></span>Log activity</button>
+      <button class="btn btn-primary"><span data-render="icon-plus"></span>Add deal</button>
+    </div>
+  </header>
+
+  <section class="tiles" data-render="tiles"></section>
+
+  <section class="cols">
+    <div class="stack">
+      <div class="panel pad">
+        <div class="ph"><div class="panel-title">Revenue won</div><div class="seg"><span class="on">12 months</span><span>This year</span></div></div>
+        <div data-render="line"></div>
+      </div>
+      <div class="row2">
+        <div class="panel pad">
+          <div class="ph"><div class="panel-title">Won and lost</div>
+            <div class="legend"><span style="--c:var(--sea-green)"><i></i>Won</span><span style="--c:var(--marigold)"><i></i>Lost</span></div></div>
+          <div data-render="wonlost"></div>
+        </div>
+        <div class="panel pad">
+          <div class="ph"><div class="panel-title">Sales funnel</div></div>
+          <div data-render="funnel"></div>
+        </div>
+      </div>
+      <div class="panel pad">
+        <div class="ph"><div class="panel-title">Recent activity</div></div>
+        <div data-render="activity"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel pad">
+        <div class="ph"><div class="panel-title">Follow-ups</div><span class="tag-late">5 overdue</span></div>
+        <div data-render="followups"></div>
+      </div>
+      <div class="panel pad">
+        <div class="ph"><div class="panel-title">Pipeline by stage</div>
+          <div class="legend"><span style="--c:var(--slate)"><i style="opacity:.35"></i>Value</span><span style="--c:var(--slate)"><i></i>Expected</span></div></div>
+        <div data-render="stages"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="../shared/data.js"></script>
+<script src="b.js"></script>
+</body>
+</html>

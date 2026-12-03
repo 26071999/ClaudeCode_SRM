@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Dashboard</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<link rel="stylesheet" href="a.css">
+</head>
+<body>
+<aside class="side" data-render="nav" data-active="dashboard"></aside>
+<main class="main">
+  <header class="head">
+    <div>
+      <div class="small muted">Thursday, December 3</div>
+      <h1>Good morning, Sam</h1>
+      <p class="tagline">Here is where every deal stands today.</p>
+    </div>
+    <div class="head-actions">
+      <label class="search"><span data-render="icon-search"></span>Search deals, contacts</label>
+      <button class="btn btn-primary"><span data-render="icon-plus"></span>Add deal</button>
+    </div>
+  </header>
+
+  <section class="tiles" data-render="tiles"></section>
+
+  <section class="grid g-2-1">
+    <div class="panel pad">
+      <div class="ph"><div><div class="panel-title">Revenue won, last 12 months</div><div class="small muted">By the month the deal closed</div></div>
+        <div class="mono" style="font-weight:600">$388,350 <span class="small muted">this year</span></div></div>
+      <div data-render="line"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Follow-ups</div><span class="small muted">5 overdue · 4 this week</span></div>
+      <div data-render="followups"></div>
+    </div>
+  </section>
+
+  <section class="grid g-1-1">
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Deals won and lost</div>
+        <div class="legend"><span style="--c:var(--sea-green)"><i></i>Won</span><span style="--c:var(--marigold)"><i></i>Lost</span></div></div>
+      <div data-render="wonlost"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Pipeline by stage</div>
+        <div class="legend"><span style="--c:var(--slate)"><i style="opacity:.35"></i>Value</span><span style="--c:var(--slate)"><i></i>Expected</span></div></div>
+      <div data-render="stages"></div>
+    </div>
+  </section>
+
+  <section class="grid g-1-1">
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Sales funnel</div><span class="small muted">Value that reached each stage</span></div>
+      <div data-render="funnel"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Recent activity</div><a class="small" style="color:var(--sea-green-ink);font-weight:600">View all</a></div>
+      <div data-render="activity"></div>
+    </div>
+  </section>
+</main>
+<script src="../shared/data.js"></script>
+<script src="a.js"></script>
+</body>
+</html>

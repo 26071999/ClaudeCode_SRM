@@ -1,0 +1,52 @@
+/* Mockup A: close to spec.md. Midnight sidebar, white panels on the page colour. */
+body { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.side { background: var(--midnight); color: var(--sea-mist); padding: 24px 16px; min-height: 100vh; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: #fff; padding: 0 10px 28px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--sea-green); display: grid; place-items: center; color: var(--midnight); font-size: 15px; font-weight: 700; }
+.nav { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.nav a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 10px; font-weight: 500; }
+.nav a.on { background: rgb(205 216 219 / 12%); color: #fff; }
+.nav a.on::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sea-green); margin-left: auto; }
+.side-foot { margin-top: auto; padding: 12px; border-radius: 12px; background: rgb(205 216 219 / 8%); font-size: 12px; line-height: 18px; }
+
+.main { padding: 32px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+h1 { font-size: 28px; line-height: 36px; font-weight: 600; }
+.tagline { font-family: var(--font-serif); font-size: 20px; line-height: 26px; color: var(--slate); font-style: italic; }
+.head-actions { display: flex; gap: 12px; align-items: center; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.tile { padding: 20px 22px; }
+.tile-label { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--slate); }
+.tile-dot { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, white); color: var(--midnight); }
+.tile-num { font-family: var(--font-mono); font-size: 32px; line-height: 40px; font-weight: 600; margin-top: 12px; letter-spacing: -0.5px; }
+.tile-sub { font-size: 12px; color: var(--slate); margin-top: 4px; }
+.up { color: var(--sea-green-ink); font-weight: 600; }
+.danger { color: var(--raspberry-ink); }
+
+.grid { display: grid; gap: 20px; }
+.g-2-1 { grid-template-columns: 2fr 1fr; }
+.g-1-1 { grid-template-columns: 1fr 1fr; }
+.pad { padding: 22px 24px; min-width: 0; }
+.ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+
+/* Pipeline */
+.board-head { display: flex; justify-content: space-between; align-items: flex-end; }
+.sum { display: flex; gap: 32px; }
+.sum div { display: flex; flex-direction: column; }
+.sum b { font-family: var(--font-mono); font-size: 22px; line-height: 30px; font-weight: 600; }
+.board { padding: 16px; display: grid; grid-template-columns: repeat(6, minmax(190px, 1fr)); gap: 12px; overflow-x: auto; align-items: start; }
+.col { background: var(--page); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.col-head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.col-head i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.col-count { margin-left: auto; font-family: var(--font-mono); font-size: 12px; background: var(--panel); border-radius: 999px; padding: 0 8px; }
+.col-tot { font-size: 12px; line-height: 18px; color: var(--slate); margin-top: -4px; }
+.col-tot b { font-family: var(--font-mono); color: var(--midnight); font-weight: 600; }
+.add { height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--slate); background: rgb(255 255 255 / 60%); }
+.card { background: var(--panel); border-radius: 10px; padding: 12px; box-shadow: 0 1px 2px rgb(7 59 76 / 8%); display: flex; flex-direction: column; gap: 6px; }
+.card-name { font-weight: 600; line-height: 19px; }
+.card-org { font-size: 12px; line-height: 16px; color: var(--slate); }
+.card-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.card-val { font-family: var(--font-mono); font-weight: 600; font-size: 13px; }
+.card.drag { transform: rotate(-2deg); box-shadow: 0 12px 28px rgb(7 59 76 / 18%); }
+.drop-slot { height: 76px; border-radius: 10px; background: color-mix(in srgb, var(--sea-green) 14%, white); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sea-green) 45%, white); }

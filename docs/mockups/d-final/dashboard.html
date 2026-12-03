@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup D · Dashboard</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<link rel="stylesheet" href="d.css">
+</head>
+<body data-page="dashboard">
+<nav class="rail" data-render="rail"></nav>
+<main class="main">
+  <div class="topbar">
+    <div class="crumb">Accountable / <b>Dashboard</b></div>
+    <div class="head-actions">
+      <label class="search"><span data-render="icon-search"></span><input placeholder="Search everything" aria-label="Search"></label>
+      <a class="btn btn-primary" href="pipeline.html#add"><span data-render="icon-plus"></span>Add deal</a>
+    </div>
+  </div>
+
+  <section class="band">
+    <div>
+      <div class="date">Thursday, December 3</div>
+      <h1>Good morning, Sam</h1>
+      <p class="tagline" data-render="tagline"></p>
+    </div>
+    <div class="band-tiles" data-render="bandtiles"></div>
+  </section>
+
+  <section class="panel pad">
+    <div class="ph"><div class="panel-title">Pipeline by stage</div><a class="small" href="pipeline.html" style="color:var(--sea-green-ink);font-weight:600">Open the board</a></div>
+    <div data-render="share"></div>
+  </section>
+
+  <section class="row r-2-1">
+    <div class="panel pad">
+      <div class="ph"><div><div class="panel-title">Revenue won, last 12 months</div><div class="small muted" data-render="yeartotal"></div></div></div>
+      <div data-render="line"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div><div class="panel-title">Revenue won by industry</div><div class="small muted">Last 12 months, top four industries</div></div></div>
+      <div data-render="pie"></div>
+    </div>
+  </section>
+
+  <section class="row r-1-1">
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Deals won and lost</div>
+        <div class="legend"><span style="--c:var(--sea-green)"><i></i>Won</span><span style="--c:var(--marigold)"><i></i>Lost</span></div></div>
+      <div data-render="wonlost"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Sales funnel</div><span class="small muted">Value that reached each stage</span></div>
+      <div data-render="funnel"></div>
+    </div>
+  </section>
+
+  <section class="row r-1-1">
+    <div class="panel pad" id="followups">
+      <div class="ph"><div class="panel-title">Follow-ups</div><span data-render="overduetag"></span></div>
+      <div data-render="followups"></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><div class="panel-title">Recent activity</div></div>
+      <div data-render="activity"></div>
+    </div>
+  </section>
+</main>
+<script src="../shared/data.js"></script>
+<script>renderAll({ "icon-search": () => icon("search", 16), "icon-plus": () => icon("plus", 16, 2.5) });</script>
+<script src="d.js"></script>
+</body>
+</html>

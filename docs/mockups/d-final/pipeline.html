@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup D · Pipeline</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<link rel="stylesheet" href="d.css">
+</head>
+<body data-page="pipeline">
+<nav class="rail" data-render="rail"></nav>
+<main class="main">
+  <div class="topbar">
+    <div class="crumb"><a href="dashboard.html">Accountable</a> / <b>Pipeline</b></div>
+    <div class="head-actions">
+      <label class="search"><span data-render="icon-search"></span><input id="search" placeholder="Search deals" aria-label="Search deals"></label>
+      <button class="btn btn-primary" data-add="new"><span data-render="icon-plus"></span>Add deal</button>
+    </div>
+  </div>
+
+  <section class="panel pad">
+    <div class="ph">
+      <div class="panel-title" data-render="summary"></div>
+      <div class="kbd-hint">Keyboard: <span class="kbd">Space</span> pick up, <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span><span class="kbd">↓</span> move, <span class="kbd">Space</span> drop</div>
+    </div>
+    <div data-render="share"></div>
+  </section>
+
+  <section class="board" data-render="board"></section>
+</main>
+
+<div class="scrim"></div>
+<aside class="drawer" aria-label="Add deal">
+  <h2>Add deal</h2>
+  <form id="deal-form" novalidate style="display:flex;flex-direction:column;gap:14px;flex:1">
+    <label class="field">Deal name<input name="name" autocomplete="off"><span class="err" data-err="name"></span></label>
+    <label class="field">Organization<select name="org"></select><span class="err"></span></label>
+    <div class="field-row">
+      <label class="field">Value (USD)<input name="value" type="number" min="0" step="100" placeholder="$0"><span class="err" data-err="value"></span></label>
+      <label class="field">Close date<input name="close" type="date"><span class="err"></span></label>
+    </div>
+    <div class="field-row">
+      <label class="field">Stage<select name="stage"></select><span class="err"></span></label>
+      <label class="field">Probability (%)<input name="prob" type="number" min="0" max="100"><span class="err" data-err="prob"></span></label>
+    </div>
+    <div class="drawer-foot">
+      <button type="button" class="btn btn-quiet" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Add deal</button>
+    </div>
+  </form>
+</aside>
+<script src="../shared/data.js"></script>
+<script>renderAll({ "icon-search": () => icon("search", 16), "icon-plus": () => icon("plus", 16, 2.5) });</script>
+<script src="d.js"></script>
+</body>
+</html>
