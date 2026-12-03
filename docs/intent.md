@@ -10,22 +10,28 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ### Five sections
 
-- **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
+- **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month over the last 12 months (up to and including the current month), the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
 - **Organizations**: the companies we do business with. Open one to see its contacts and deals.
 - **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
 - **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card.
 - **Pipeline**: the deals as cards on a board, one column per stage. Drag a card to another column to change the deal's stage, or within a column to change its place; a card can be dropped anywhere in a column, and it stays where it was dropped. A new deal can be added straight into a column, at that stage. The board shows the total value and expected revenue of the deals still open, each column shows its own, and the figures change as soon as a card moves.
 
-Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted.
+Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted:
+
+- Deleting an organization keeps its contacts and deals; they are left with no organization.
+- Deleting a contact keeps its deals; they are left with no main contact.
+- Deleting a contact or deal deletes its activities. An activity linked to both a contact and a deal is deleted only when both are gone; until then it stays on the remaining one's timeline.
 
 From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
 
 ### Four kinds of record
 
-- **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
-- **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
-- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
-- **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
+- **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals. Required: name.
+- **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads. Required: name and status; the organization is optional.
+- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Required: name, stage and value; organization and main contact are optional.
+  - Usual probability of close per stage: New 20%, Qualified 40%, Proposal 60%, Negotiation 80%, Won 100%, Lost 0%. A deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
+  - When a deal moves to Won or Lost, its close date becomes today (it can be edited afterwards). Moving it back to an open stage keeps that date.
+- **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact, the deal or both that it relates to (at least one), a description and when it happened, and optionally a follow-up date and whether it's done. Required: type, description, date, and a contact or deal. An activity linked to both shows on both timelines.
 
 ### Sample data
 
@@ -33,7 +39,21 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### Look and feel
 
-The look follows Accountable's brand guidelines, which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
+The look follows Accountable's brand below, which takes priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
+
+**Brand: indigo and coral.** Energetic, modern and upbeat, but still professional.
+
+| Role | Value |
+|---|---|
+| Primary | Indigo `#4338CA` (navigation, primary buttons, links, main chart series) |
+| Accent | Coral `#F97362` (highlights, calls to action, second chart series) |
+| Page background | Cool white `#F8FAFC` |
+| Cards and panels | White `#FFFFFF`, 14px corner radius, soft shadow |
+| Status colours | Success `#16A34A`, warning `#F59E0B`, danger `#DC2626` (late deals, overdue follow-ups) |
+| Fonts | Plus Jakarta Sans for headings, Inter for body text and numbers; both bundled with the app so it works offline |
+| Tone of words | Friendly and plain: short labels, no jargon |
+
+Cards are separated by shadow and spacing rather than thin outline borders. Gradients are used sparingly, if at all.
 
 ## Affected users and systems
 
@@ -63,3 +83,4 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 - Sign-in, several people sharing the same data, and a record of who did what are for a later intent.
 - Making Accountable available to people beyond the computer it runs on is for later too.
+
