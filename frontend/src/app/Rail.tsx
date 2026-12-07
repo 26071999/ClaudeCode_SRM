@@ -14,7 +14,10 @@ const ITEMS = [
 /** The 88px Midnight icon rail. */
 export function Rail() {
   return (
-    <nav aria-label="Main" className="sticky top-0 flex h-screen w-[88px] flex-col items-center gap-1.5 bg-midnight py-5 text-sea-mist">
+    <nav
+      aria-label="Main"
+      className="sticky top-0 flex h-screen w-[88px] flex-col items-center gap-1.5 bg-midnight py-5 text-sea-mist"
+    >
       <NavLink
         to="/"
         aria-label="Accountable home"

@@ -96,7 +96,9 @@ def build(conn: Connection) -> Dashboard:
                 stage=stage,
                 count=len(in_stage),
                 value=dollars(value),
-                expected=dollars(sum(rules.expected_revenue_cents(r["value_cents"], r["probability"]) for r in in_stage)),
+                expected=dollars(
+                    sum(rules.expected_revenue_cents(r["value_cents"], r["probability"]) for r in in_stage)
+                ),
                 share_pct=_pct(value, open_cents),
             )
         )
@@ -107,7 +109,9 @@ def build(conn: Connection) -> Dashboard:
         cents = sum(r["value_cents"] for r in rows if r["stage"] != "lost" and rules.STAGES.index(r["stage"]) >= i)
         prev = funnel[-1].value if funnel else None
         funnel.append(
-            FunnelStep(stage=stage, value=dollars(cents), carried_pct=None if prev is None else _pct(dollars(cents), prev))
+            FunnelStep(
+                stage=stage, value=dollars(cents), carried_pct=None if prev is None else _pct(dollars(cents), prev)
+            )
         )
 
     # ---- follow-ups (concern 13) ----
@@ -177,7 +181,7 @@ def _industry_pie(won_rows) -> IndustryPie:
     other = totals.get(None, 0) + sum(v for _, v in rest)
 
     def display(key: str) -> str:
-        return sorted(spellings[key].items(), key=lambda sc: (-sc[1], sc[0]))[0][0]
+        return min(spellings[key].items(), key=lambda sc: (-sc[1], sc[0]))[0]
 
     slices = [IndustrySlice(name=display(k), value=dollars(v), share_pct=_pct(v, total)) for k, v in top]
     if other:

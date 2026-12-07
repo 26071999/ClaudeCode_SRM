@@ -3,14 +3,21 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { plural } from "../../lib/plural";
 import { useDealDeleteImpact, useDeleteDeal } from "./hooks";
 
-export function dealImpactText(i: { stage_events_deleted: number; activities_deleted: number; activities_kept: number }): string {
+export function dealImpactText(i: {
+  stage_events_deleted: number;
+  activities_deleted: number;
+  activities_kept: number;
+}): string {
   const gone: string[] = [];
-  if (i.activities_deleted) gone.push(`${plural(i.activities_deleted, "activity", "activities")} linked only to this deal`);
+  if (i.activities_deleted)
+    gone.push(`${plural(i.activities_deleted, "activity", "activities")} linked only to this deal`);
   if (i.stage_events_deleted) gone.push(`its ${plural(i.stage_events_deleted, "stage change")}`);
   const parts: string[] = [];
   if (gone.length) parts.push(`${gone.join(" and ").replace(/^./, (c) => c.toUpperCase())} will be deleted.`);
   if (i.activities_kept)
-    parts.push(`${plural(i.activities_kept, "activity", "activities")} also linked to a contact will stay on that contact.`);
+    parts.push(
+      `${plural(i.activities_kept, "activity", "activities")} also linked to a contact will stay on that contact.`,
+    );
   return parts.length ? parts.join(" ") : "Nothing else is linked to this deal.";
 }
 

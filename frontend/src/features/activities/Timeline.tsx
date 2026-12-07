@@ -21,7 +21,8 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
   const remove = useDeleteActivity();
   const today = todayISO();
 
-  if (items.length === 0) return <p className="py-4 text-slate">Nothing logged yet. Log a call, email or note to start the timeline.</p>;
+  if (items.length === 0)
+    return <p className="py-4 text-slate">Nothing logged yet. Log a call, email or note to start the timeline.</p>;
 
   return (
     <>
@@ -30,10 +31,18 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
           const fu = item.follow_up_date ? followUpState(item.follow_up_date, today) : null;
           const isActivity = item.kind === "activity";
           return (
-            <li key={`${item.kind}-${item.id}`} className="group flex items-start gap-3 py-3 [&+&]:shadow-[0_-1px_0_var(--color-page)]">
+            <li
+              key={`${item.kind}-${item.id}`}
+              className="group flex items-start gap-3 py-3 [&+&]:shadow-[0_-1px_0_var(--color-page)]"
+            >
               <ActivityIcon type={item.type} />
               <div className="min-w-0 flex-1">
-                <p className={cn("font-medium", isActivity && item.done && item.follow_up_date && "text-slate line-through")}>
+                <p
+                  className={cn(
+                    "font-medium",
+                    isActivity && item.done && item.follow_up_date && "text-slate line-through",
+                  )}
+                >
                   {item.description}
                 </p>
                 <p className="text-xs leading-[18px] text-slate">
@@ -50,7 +59,8 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
                           { id: item.id, done },
                           {
                             onSuccess: () => toast.success(done ? "Follow-up marked done" : "Follow-up open again"),
-                            onError: (err) => toast.error(err instanceof Error ? err.message : "Couldn't save the follow-up"),
+                            onError: (err) =>
+                              toast.error(err instanceof Error ? err.message : "Couldn't save the follow-up"),
                           },
                         )
                       }
@@ -63,7 +73,10 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
               </div>
               {isActivity && (
                 <div className="flex gap-0.5 opacity-60 transition group-hover:opacity-100 focus-within:opacity-100">
-                  <IconButton aria-label={`Edit activity: ${item.description}`} onClick={() => setEditing(toActivity(item))}>
+                  <IconButton
+                    aria-label={`Edit activity: ${item.description}`}
+                    onClick={() => setEditing(toActivity(item))}
+                  >
                     <Pencil size={14} />
                   </IconButton>
                   <IconButton

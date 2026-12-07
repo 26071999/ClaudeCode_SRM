@@ -79,21 +79,29 @@ def get_detail(conn: Connection, org_id: int) -> OrganizationDetail:
     org = get_one(conn, org_id)
     org_contacts = [
         contact_out(r)
-        for r in conn.execute(contact_query().where(contacts.c.organization_id == org_id).order_by(contacts.c.name)).mappings()
+        for r in conn.execute(
+            contact_query().where(contacts.c.organization_id == org_id).order_by(contacts.c.name)
+        ).mappings()
     ]
-    org_deals = sort_deals([deal_out(r) for r in conn.execute(deal_query().where(deals.c.organization_id == org_id)).mappings()])
+    org_deals = sort_deals(
+        [deal_out(r) for r in conn.execute(deal_query().where(deals.c.organization_id == org_id)).mappings()]
+    )
     return OrganizationDetail(**org.model_dump(), contacts=org_contacts, deals=org_deals)
 
 
 def create(conn: Connection, data: OrganizationIn) -> OrganizationOut:
     now = clock.now()
-    new_id = conn.execute(insert(organizations).values(**data.model_dump(), created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(organizations).values(**data.model_dump(), created_at=now, updated_at=now).returning(organizations.c.id)
+    ).scalar_one()
     return get_one(conn, new_id)
 
 
 def update_one(conn: Connection, org_id: int, data: OrganizationIn) -> OrganizationOut:
     get_one(conn, org_id)
-    conn.execute(update(organizations).where(organizations.c.id == org_id).values(**data.model_dump(), updated_at=clock.now()))
+    conn.execute(
+        update(organizations).where(organizations.c.id == org_id).values(**data.model_dump(), updated_at=clock.now())
+    )
     return get_one(conn, org_id)
 
 

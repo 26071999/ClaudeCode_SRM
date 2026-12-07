@@ -48,8 +48,22 @@ export function WonLostBars({ months }: { months: Dashboard["months"] }) {
                 );
               }}
             />
-            <Bar dataKey="won_count" name="Won" fill={chartColors.won} radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
-            <Bar dataKey="lost_count" name="Lost" fill={chartColors.lost} radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
+            <Bar
+              dataKey="won_count"
+              name="Won"
+              fill={chartColors.won}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={14}
+              isAnimationActive={false}
+            />
+            <Bar
+              dataKey="lost_count"
+              name="Lost"
+              fill={chartColors.lost}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={14}
+              isAnimationActive={false}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

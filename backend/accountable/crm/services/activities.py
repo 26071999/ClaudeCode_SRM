@@ -24,14 +24,18 @@ def _check_refs(conn: Connection, data: ActivityIn) -> None:
 def create(conn: Connection, data: ActivityIn) -> ActivityOut:
     _check_refs(conn, data)
     now = clock.now()
-    new_id = conn.execute(insert(activities).values(**data.model_dump(), created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(activities).values(**data.model_dump(), created_at=now, updated_at=now).returning(activities.c.id)
+    ).scalar_one()
     return get_one(conn, new_id)
 
 
 def update_one(conn: Connection, activity_id: int, data: ActivityIn) -> ActivityOut:
     get_one(conn, activity_id)
     _check_refs(conn, data)
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(**data.model_dump(), updated_at=clock.now()))
+    conn.execute(
+        update(activities).where(activities.c.id == activity_id).values(**data.model_dump(), updated_at=clock.now())
+    )
     return get_one(conn, activity_id)
 
 

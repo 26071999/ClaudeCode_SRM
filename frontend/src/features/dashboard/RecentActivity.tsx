@@ -14,7 +14,11 @@ export function RecentActivity({ items }: { items: Dashboard["recent"] }) {
       ) : (
         <ul className="flex flex-col" aria-label="Recent activity">
           {items.map((r) => (
-            <li key={`${r.kind}-${r.id}`} className="flex items-start gap-3 py-2.5 [&+&]:shadow-[0_-1px_0_var(--color-page)]" data-testid="recent-item">
+            <li
+              key={`${r.kind}-${r.id}`}
+              className="flex items-start gap-3 py-2.5 [&+&]:shadow-[0_-1px_0_var(--color-page)]"
+              data-testid="recent-item"
+            >
               <ActivityIcon type={r.type} />
               <div className="min-w-0 flex-1">
                 <div className="truncate">{r.description}</div>

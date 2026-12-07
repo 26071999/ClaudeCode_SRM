@@ -2,7 +2,12 @@ import type { ClientRect, CollisionDetection } from "@dnd-kit/core";
 import { makeCollision } from "./collision";
 
 const rect = (left: number, top: number, width: number, height: number): ClientRect => ({
-  left, top, width, height, right: left + width, bottom: top + height,
+  left,
+  top,
+  width,
+  height,
+  right: left + width,
+  bottom: top + height,
 });
 const board = { left: 0, top: 100, right: 600, bottom: 700 } as DOMRect;
 const column = rect(0, 100, 200, 600);

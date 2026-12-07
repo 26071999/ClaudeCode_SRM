@@ -60,7 +60,10 @@ export function DealPage() {
           { label: "Value", value: <Money value={d.value} /> },
           { label: "Probability", value: <span className="num">{d.probability}%</span> },
           { label: "Expected revenue", value: <Money value={d.expected_revenue} /> },
-          { label: d.stage === "won" || d.stage === "lost" ? "Closed on" : "Expected close", value: <CloseDate deal={d} /> },
+          {
+            label: d.stage === "won" || d.stage === "lost" ? "Closed on" : "Expected close",
+            value: <CloseDate deal={d} />,
+          },
           {
             label: "Organization",
             value: d.organization_id ? (
@@ -89,7 +92,11 @@ export function DealPage() {
       </Panel>
       <DealDrawer open={editing} deal={d} onOpenChange={setEditing} />
       <ActivityDrawer open={logging} dealId={d.id} onOpenChange={setLogging} />
-      <DeleteDealDialog deal={deleting ? d : null} onClose={() => setDeleting(false)} onDeleted={() => navigate("/deals")} />
+      <DeleteDealDialog
+        deal={deleting ? d : null}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => navigate("/deals")}
+      />
     </>
   );
 }

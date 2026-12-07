@@ -42,7 +42,12 @@ export function OrganizationForm({
 
   const submit = handleSubmit(async (v) => {
     try {
-      await onSubmit({ name: v.name.trim(), website: blankToNull(v.website), industry: blankToNull(v.industry), notes: blankToNull(v.notes) });
+      await onSubmit({
+        name: v.name.trim(),
+        website: blankToNull(v.website),
+        industry: blankToNull(v.industry),
+        notes: blankToNull(v.notes),
+      });
     } catch (err) {
       showServerErrors(err, setError, Object.keys(organizationSchema.shape));
     }
@@ -51,7 +56,7 @@ export function OrganizationForm({
   return (
     <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-1">
       <Field label="Name" error={errors.name?.message}>
-        {(a) => <Input {...a} {...register("name")} autoComplete="off" autoFocus />}
+        {(a) => <Input {...a} {...register("name")} autoComplete="off" data-autofocus />}
       </Field>
       <div className="grid grid-cols-2 gap-3.5">
         <Field label="Industry" error={errors.industry?.message}>

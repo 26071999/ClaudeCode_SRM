@@ -31,7 +31,9 @@ def stage_event_query():
         deals.c.contact_id.label("contact_id"),
         contacts.c.name.label("contact_name"),
     ).select_from(
-        stage_events.join(deals, stage_events.c.deal_id == deals.c.id).outerjoin(contacts, deals.c.contact_id == contacts.c.id)
+        stage_events.join(deals, stage_events.c.deal_id == deals.c.id).outerjoin(
+            contacts, deals.c.contact_id == contacts.c.id
+        )
     )
 
 

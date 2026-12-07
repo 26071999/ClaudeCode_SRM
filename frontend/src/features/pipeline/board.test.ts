@@ -4,11 +4,29 @@ import { applyStage, columnTotals, moveCard, openTotals, putBack, stageShares, t
 
 const TODAY = "2026-12-07";
 let nextId = 1;
-function deal(stage: Stage, value: number, probability: number, position: number, close_date: string | null = "2027-01-15"): Deal {
+function deal(
+  stage: Stage,
+  value: number,
+  probability: number,
+  position: number,
+  close_date: string | null = "2027-01-15",
+): Deal {
   return {
-    id: nextId++, name: `D${nextId}`, organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-    stage, value, probability, close_date, position, expected_revenue: (value * probability) / 100,
-    is_late: false, created_at: "", updated_at: "",
+    id: nextId++,
+    name: `D${nextId}`,
+    organization_id: null,
+    organization_name: null,
+    contact_id: null,
+    contact_name: null,
+    stage,
+    value,
+    probability,
+    close_date,
+    position,
+    expected_revenue: (value * probability) / 100,
+    is_late: false,
+    created_at: "",
+    updated_at: "",
   };
 }
 

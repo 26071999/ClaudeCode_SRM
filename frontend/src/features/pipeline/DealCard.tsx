@@ -29,7 +29,9 @@ export function CardBody({ deal }: { deal: Deal }) {
         <Chip>{deal.probability}%</Chip>
         {deal.is_late ? <LateTag /> : deal.close_date ? <Chip>{dateShort(deal.close_date)}</Chip> : null}
       </div>
-      {deal.is_late && deal.close_date && <div className="text-xs font-semibold text-raspberry-ink">{wasDue(deal.close_date)}</div>}
+      {deal.is_late && deal.close_date && (
+        <div className="text-xs font-semibold text-raspberry-ink">{wasDue(deal.close_date)}</div>
+      )}
     </>
   );
 }
@@ -58,6 +60,9 @@ export function DealCard({ deal, onOpen, flash }: { deal: Deal; onOpen: (deal: D
       style={style}
       {...attributes}
       {...(listeners as HTMLAttributes<HTMLDivElement>)}
+      // dnd-kit's attributes carry the role and tab stop; naming them here lets the a11y lint rules see them.
+      role={attributes.role}
+      tabIndex={attributes.tabIndex}
       aria-roledescription="Deal card"
       aria-label={`${deal.name}, ${money(deal.value)}, ${deal.probability}%${deal.is_late ? ", late" : ""}`}
       data-testid="deal-card"
@@ -83,7 +88,10 @@ export function DealCard({ deal, onOpen, flash }: { deal: Deal; onOpen: (deal: D
 export function DragCard({ deal }: { deal: Deal }) {
   return (
     <div
-      className={cn(cardBase, "-rotate-[1.5deg] cursor-grabbing shadow-[0_0_0_3px_var(--color-cerulean-ink),0_12px_28px_rgb(7_59_76/18%)]")}
+      className={cn(
+        cardBase,
+        "-rotate-[1.5deg] cursor-grabbing shadow-[0_0_0_3px_var(--color-cerulean-ink),0_12px_28px_rgb(7_59_76/18%)]",
+      )}
       data-testid="drag-card"
     >
       <CardBody deal={deal} />

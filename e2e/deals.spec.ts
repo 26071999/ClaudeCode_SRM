@@ -4,7 +4,16 @@ import { drawer, uid } from "./helpers";
 test("add, edit the stage, search, sort and delete a deal", async ({ page }) => {
   const name = `Rooftop sensors ${uid()}`;
   await page.goto("/deals");
-  await expect(page.getByRole("columnheader")).toContainText(["Name", "Stage", "Value", "Probability", "Expected", "Organization", "Main contact", "Close date"]);
+  await expect(page.getByRole("columnheader")).toContainText([
+    "Name",
+    "Stage",
+    "Value",
+    "Probability",
+    "Expected",
+    "Organization",
+    "Main contact",
+    "Close date",
+  ]);
 
   await page.locator("main > :not(header)").getByRole("button", { name: "Add deal" }).click();
   await drawer(page).getByLabel("Deal name").fill(name);
@@ -40,7 +49,9 @@ test("add, edit the stage, search, sort and delete a deal", async ({ page }) => 
   const header = page.getByRole("columnheader", { name: "Value" });
   await header.getByRole("button").click();
   const dir = await header.getAttribute("aria-sort");
-  const values = (await page.locator("tbody tr td:nth-child(3)").allInnerTexts()).map((t) => Number(t.replace(/[^0-9.]/g, "")));
+  const values = (await page.locator("tbody tr td:nth-child(3)").allInnerTexts()).map((t) =>
+    Number(t.replace(/[^0-9.]/g, "")),
+  );
   const sorted = [...values].sort((a, b) => (dir === "ascending" ? a - b : b - a));
   expect(values).toEqual(sorted);
 

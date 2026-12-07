@@ -47,10 +47,17 @@ export function IndustryPie({ pie }: { pie: Dashboard["industries"] }) {
                 </Pie>
               </PieChart>
             </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 grid place-content-center text-center" data-testid="pie-centre">
+            <div
+              className="pointer-events-none absolute inset-0 grid place-content-center text-center"
+              data-testid="pie-centre"
+            >
               <div className="text-xs text-slate">{picked ? picked.name : "Total won"}</div>
-              <div className="num text-[22px] leading-7 font-semibold">{moneyShort(picked ? picked.value : pie.total)}</div>
-              <div className="text-xs text-slate">{picked ? `${Math.round(picked.share_pct)}% of revenue` : "last 12 months"}</div>
+              <div className="num text-[22px] leading-7 font-semibold">
+                {moneyShort(picked ? picked.value : pie.total)}
+              </div>
+              <div className="text-xs text-slate">
+                {picked ? `${Math.round(picked.share_pct)}% of revenue` : "last 12 months"}
+              </div>
             </div>
           </div>
           <ul className="flex flex-col gap-1" aria-label="Industries">
@@ -59,7 +66,10 @@ export function IndustryPie({ pie }: { pie: Dashboard["industries"] }) {
                 key={s.name}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(null)}
-                className={cn("grid cursor-default grid-cols-[12px_1fr_auto_auto] items-center gap-2.5 rounded-[10px] px-2 py-1.5 transition", hover === i && "bg-page")}
+                className={cn(
+                  "grid cursor-default grid-cols-[12px_1fr_auto_auto] items-center gap-2.5 rounded-[10px] px-2 py-1.5 transition",
+                  hover === i && "bg-page",
+                )}
               >
                 <i className="size-3 rounded-[4px]" style={{ background: colorOf(s.name, i) }} />
                 <span className="truncate">{s.name}</span>

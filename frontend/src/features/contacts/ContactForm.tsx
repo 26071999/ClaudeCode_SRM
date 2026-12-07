@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { z } from "zod";
 import { Field, Input, Select } from "../../components/ui/Field";
 import { FormFooter } from "../../components/ui/FormFooter";
@@ -21,6 +21,29 @@ export const contactSchema = z.object({
 });
 type Values = z.infer<typeof contactSchema>;
 
+/** An edit starts from the contact; a new one is a lead, at the page's organization if there is one. */
+function contactDefaults(initial: Contact | undefined, defaultOrganizationId?: number): Values {
+  return {
+    name: initial?.name ?? "",
+    status: initial?.status ?? "lead",
+    organization_id: String(initial?.organization_id ?? defaultOrganizationId ?? ""),
+    job_title: initial?.job_title ?? "",
+    email: initial?.email ?? "",
+    phone: initial?.phone ?? "",
+  };
+}
+
+function toContactInput(v: Values): ContactInput {
+  return {
+    name: v.name.trim(),
+    status: v.status,
+    organization_id: idOrNull(v.organization_id),
+    job_title: blankToNull(v.job_title),
+    email: blankToNull(v.email),
+    phone: blankToNull(v.phone),
+  };
+}
+
 export function ContactForm({
   initial,
   organizations,
@@ -41,26 +64,12 @@ export function ContactForm({
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: initial?.name ?? "",
-      status: initial?.status ?? "lead",
-      organization_id: String(initial?.organization_id ?? defaultOrganizationId ?? ""),
-      job_title: initial?.job_title ?? "",
-      email: initial?.email ?? "",
-      phone: initial?.phone ?? "",
-    },
+    defaultValues: contactDefaults(initial, defaultOrganizationId),
   });
 
   const submit = handleSubmit(async (v) => {
     try {
-      await onSubmit({
-        name: v.name.trim(),
-        status: v.status,
-        organization_id: idOrNull(v.organization_id),
-        job_title: blankToNull(v.job_title),
-        email: blankToNull(v.email),
-        phone: blankToNull(v.phone),
-      });
+      await onSubmit(toContactInput(v));
     } catch (err) {
       showServerErrors(err, setError, Object.keys(contactSchema.shape));
     }
@@ -69,32 +78,24 @@ export function ContactForm({
   return (
     <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-1">
       <Field label="Name" error={errors.name?.message}>
-        {(a) => <Input {...a} {...register("name")} autoComplete="off" autoFocus />}
+        {(a) => <Input {...a} {...register("name")} autoComplete="off" data-autofocus />}
       </Field>
       <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Status" error={errors.status?.message}>
-          {(a) => (
-            <Select {...a} {...register("status")}>
-              {STATUSES.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Organization" error={errors.organization_id?.message}>
-          {(a) => (
-            <Select {...a} {...register("organization_id")}>
-              <option value="">No organization</option>
-              {organizations.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <OptionSelect
+          label="Status"
+          options={STATUSES.map((s) => ({ value: s.key, label: s.label }))}
+          error={errors.status?.message}
+          registration={register("status")}
+        />
+        <OptionSelect
+          label="Organization"
+          options={[
+            { value: "", label: "No organization" },
+            ...organizations.map((o) => ({ value: String(o.id), label: o.name })),
+          ]}
+          error={errors.organization_id?.message}
+          registration={register("organization_id")}
+        />
       </div>
       <Field label="Job title" error={errors.job_title?.message}>
         {(a) => <Input {...a} {...register("job_title")} autoComplete="off" />}
@@ -109,5 +110,31 @@ export function ContactForm({
       </div>
       <FormFooter onCancel={onCancel} submitLabel={initial ? "Save changes" : "Add contact"} busy={isSubmitting} />
     </form>
+  );
+}
+
+function OptionSelect({
+  label,
+  options,
+  error,
+  registration,
+}: {
+  label: string;
+  options: { value: string; label: string }[];
+  error?: string;
+  registration: UseFormRegisterReturn;
+}) {
+  return (
+    <Field label={label} error={error}>
+      {(a) => (
+        <Select {...a} {...registration}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
   );
 }

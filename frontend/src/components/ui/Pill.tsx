@@ -2,7 +2,17 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** Tinted pill with a solid dot: Midnight text stays readable on every colour. */
-export function Pill({ dot, tint, children, className }: { dot: string; tint: string; children: ReactNode; className?: string }) {
+export function Pill({
+  dot,
+  tint,
+  children,
+  className,
+}: {
+  dot: string;
+  tint: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
@@ -45,7 +55,9 @@ export function SoonTag({ children, className }: { children: ReactNode; classNam
 
 export function Chip({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("num inline-flex h-5 items-center rounded-md bg-page px-[7px] text-[11px] text-slate", className)}>
+    <span
+      className={cn("num inline-flex h-5 items-center rounded-md bg-page px-[7px] text-[11px] text-slate", className)}
+    >
       {children}
     </span>
   );

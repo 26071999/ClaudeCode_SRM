@@ -1,6 +1,8 @@
 import { expect, test } from "./fixtures";
 import { api, card, cardNames, column, columnCards, drag, drop, dollars, drawer } from "./helpers";
 
+type DealRow = { id: number; name: string; stage: string; probability: number };
+
 test.describe.configure({ mode: "serial" });
 
 test("dragging to another column changes stage, probability and totals at once", async ({ page }) => {
@@ -13,7 +15,9 @@ test("dragging to another column changes stage, probability and totals at once",
   // Still held: the totals have already moved.
   await expect(page.getByTestId("drop-slot")).toBeVisible();
   expect(dollars(await expected.textContent())).toBe(before - 27_000 * 0.2); // 80% -> 60% of $27,000
-  expect(dollars(await column(page, "proposal").getByTestId("column-value").textContent())).toBe(proposalBefore + 27_000);
+  expect(dollars(await column(page, "proposal").getByTestId("column-value").textContent())).toBe(
+    proposalBefore + 27_000,
+  );
   await expect(page.getByRole("link", { name: /^Proposal: / }).first()).toBeVisible();
   await drop(page);
 
@@ -86,7 +90,9 @@ test("keyboard: Space picks up, arrows move, Space drops", async ({ page }) => {
   await expect(column(page, "won").getByTestId("drop-slot")).toBeVisible();
   await page.keyboard.press("Space");
   await expect(page.getByText("Claims workflow moved to Won. Probability is now 100%.")).toBeVisible();
-  const deal = (await api<{ name: string; stage: string; probability: number }[]>(page, "/api/deals")).find((d) => d.name === "Claims workflow")!;
+  const deal = (await api<{ name: string; stage: string; probability: number }[]>(page, "/api/deals")).find(
+    (d) => d.name === "Claims workflow",
+  )!;
   expect([deal.stage, deal.probability]).toEqual(["won", 100]);
 
   // Escape puts it back.
@@ -101,7 +107,9 @@ test("keyboard: Space picks up, arrows move, Space drops", async ({ page }) => {
 test("a failed save rolls the board back and says so", async ({ page, allowErrors }) => {
   allowErrors.push(/status of 500/);
   await page.goto("/pipeline");
-  await page.route("**/api/deals/*/move", (r) => r.fulfill({ status: 500, contentType: "application/json", body: '{"detail":"Server error"}' }));
+  await page.route("**/api/deals/*/move", (r) =>
+    r.fulfill({ status: 500, contentType: "application/json", body: '{"detail":"Server error"}' }),
+  );
   const before = await page.getByTestId("open-expected").textContent();
   const newBefore = await cardNames(page, "new");
 
@@ -116,7 +124,7 @@ test("letting go of a card outside the board puts it back", async ({ page }) => 
   await page.goto("/pipeline");
   const name = (await cardNames(page, "new"))[0];
   const newBefore = await cardNames(page, "new");
-  const deal = (await api<any[]>(page, "/api/deals")).find((d) => d.name === name);
+  const deal = (await api<DealRow[]>(page, "/api/deals")).find((d) => d.name === name)!;
 
   // Over another column first, so the card has moved there mid-drag, then up onto the summary panel.
   await drag(page, card(page, name), columnCards(page, "qualified").first());
@@ -126,7 +134,7 @@ test("letting go of a card outside the board puts it back", async ({ page }) => 
 
   expect(await cardNames(page, "new")).toEqual(newBefore);
   await expect(page.getByText(/moved to/)).toHaveCount(0);
-  const after = (await api<any[]>(page, "/api/deals")).find((d) => d.id === deal.id);
+  const after = (await api<DealRow[]>(page, "/api/deals")).find((d) => d.id === deal.id)!;
   expect(after.stage).toBe("new");
   expect(after.probability).toBe(deal.probability);
 });

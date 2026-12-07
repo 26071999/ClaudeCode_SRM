@@ -21,7 +21,11 @@ export const router = createBrowserRouter([
       { path: "deals", element: <DealsPage />, handle: { crumbs: [crumb("Deals")] } },
       { path: "deals/:id", element: <DealPage />, handle: { crumbs: [crumb("Deals", "/deals"), crumb("Deal")] } },
       { path: "contacts", element: <ContactsPage />, handle: { crumbs: [crumb("Contacts")] } },
-      { path: "contacts/:id", element: <ContactPage />, handle: { crumbs: [crumb("Contacts", "/contacts"), crumb("Contact")] } },
+      {
+        path: "contacts/:id",
+        element: <ContactPage />,
+        handle: { crumbs: [crumb("Contacts", "/contacts"), crumb("Contact")] },
+      },
       { path: "organizations", element: <OrganizationsPage />, handle: { crumbs: [crumb("Organizations")] } },
       {
         path: "organizations/:id",

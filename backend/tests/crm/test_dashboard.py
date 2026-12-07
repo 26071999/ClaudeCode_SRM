@@ -68,7 +68,13 @@ def test_twelve_months_ending_this_month(client, data):
     by_month = {m["month"]: m for m in months}
     assert by_month["2026-06"]["revenue_won"] == 15000
     assert by_month["2025-07"]["revenue_won"] == 4000
-    assert by_month["2025-08"] == {"month": "2025-08", "label": "Aug", "revenue_won": 0, "won_count": 0, "lost_count": 0}
+    assert by_month["2025-08"] == {
+        "month": "2025-08",
+        "label": "Aug",
+        "revenue_won": 0,
+        "won_count": 0,
+        "lost_count": 0,
+    }
     assert (by_month["2026-06"]["won_count"], by_month["2026-06"]["lost_count"]) == (2, 1)
     assert by_month["2026-02"]["lost_count"] == 1
     assert sum(m["revenue_won"] for m in months) == 36500
@@ -84,14 +90,26 @@ def test_pipeline_by_stage_shares(client, data):
     assert [s["stage"] for s in stages] == ["new", "qualified", "proposal", "negotiation"]
     assert [s["share_pct"] for s in stages] == pytest.approx([10, 20, 30, 40])
     assert sum(s["share_pct"] for s in stages) == pytest.approx(100)
-    assert stages[2] == {"stage": "proposal", "count": 1, "value": 3000, "expected": 1500, "share_pct": pytest.approx(30)}
+    assert stages[2] == {
+        "stage": "proposal",
+        "count": 1,
+        "value": 3000,
+        "expected": 1500,
+        "share_pct": pytest.approx(30),
+    }
 
 
 def test_funnel_counts_this_stage_or_further_and_leaves_out_lost(client, data):
     funnel = dash(client)["funnel"]
     assert [f["stage"] for f in funnel] == ["new", "qualified", "proposal", "negotiation", "won"]
     won_total = 36500 + 9999
-    assert [f["value"] for f in funnel] == [won_total + 10000, won_total + 9000, won_total + 7000, won_total + 4000, won_total]
+    assert [f["value"] for f in funnel] == [
+        won_total + 10000,
+        won_total + 9000,
+        won_total + 7000,
+        won_total + 4000,
+        won_total,
+    ]
     assert funnel[0]["carried_pct"] is None
     assert funnel[1]["carried_pct"] == pytest.approx((won_total + 9000) / (won_total + 10000) * 100)
 

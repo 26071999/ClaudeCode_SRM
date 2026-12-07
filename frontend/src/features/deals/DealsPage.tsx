@@ -36,13 +36,43 @@ export function DealsPage() {
   const [editing, setEditing] = useState<Deal | null>(null);
   const [deleting, setDeleting] = useState<Deal | null>(null);
 
-  const columns = useMemo<ColumnDef<Deal, any>[]>(
+  const columns = useMemo<ColumnDef<Deal, unknown>[]>(
     () => [
-      { id: "name", header: "Name", accessorFn: (d) => d.name, sortingFn: "text", cell: ({ row }) => <span className="font-semibold">{row.original.name}</span> },
-      { id: "stage", header: "Stage", accessorFn: (d) => d.stage, sortingFn: orderSort(STAGE_KEYS, (d: Deal) => d.stage), cell: ({ row }) => <StagePill stage={row.original.stage} /> },
-      { id: "value", header: "Value", accessorFn: (d) => d.value, meta: { align: "right" }, cell: ({ getValue }) => <Money value={getValue()} className="font-semibold" /> },
-      { id: "probability", header: "Probability", accessorFn: (d) => d.probability, meta: { align: "right" }, cell: ({ getValue }) => <span className="num">{getValue()}%</span> },
-      { id: "expected", header: "Expected", accessorFn: (d) => d.expected_revenue, meta: { align: "right" }, cell: ({ getValue }) => <Money value={getValue()} className="text-slate" /> },
+      {
+        id: "name",
+        header: "Name",
+        accessorFn: (d) => d.name,
+        sortingFn: "text",
+        cell: ({ row }) => <span className="font-semibold">{row.original.name}</span>,
+      },
+      {
+        id: "stage",
+        header: "Stage",
+        accessorFn: (d) => d.stage,
+        sortingFn: orderSort(STAGE_KEYS, (d: Deal) => d.stage),
+        cell: ({ row }) => <StagePill stage={row.original.stage} />,
+      },
+      {
+        id: "value",
+        header: "Value",
+        accessorFn: (d) => d.value,
+        meta: { align: "right" },
+        cell: ({ row }) => <Money value={row.original.value} className="font-semibold" />,
+      },
+      {
+        id: "probability",
+        header: "Probability",
+        accessorFn: (d) => d.probability,
+        meta: { align: "right" },
+        cell: ({ row }) => <span className="num">{row.original.probability}%</span>,
+      },
+      {
+        id: "expected",
+        header: "Expected",
+        accessorFn: (d) => d.expected_revenue,
+        meta: { align: "right" },
+        cell: ({ row }) => <Money value={row.original.expected_revenue} className="text-slate" />,
+      },
       {
         id: "organization",
         header: "Organization",
@@ -69,12 +99,24 @@ export function DealsPage() {
             <span className="text-slate">-</span>
           ),
       },
-      { id: "close_date", header: "Close date", accessorFn: (d) => d.close_date ?? undefined, sortUndefined: "last", cell: ({ row }) => <CloseDate deal={row.original} /> },
+      {
+        id: "close_date",
+        header: "Close date",
+        accessorFn: (d) => d.close_date ?? undefined,
+        sortUndefined: "last",
+        cell: ({ row }) => <CloseDate deal={row.original} />,
+      },
       {
         id: "actions",
         header: () => <span className="sr-only">Actions</span>,
         enableSorting: false,
-        cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => setEditing(row.original)} onDelete={() => setDeleting(row.original)} />,
+        cell: ({ row }) => (
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setEditing(row.original)}
+            onDelete={() => setDeleting(row.original)}
+          />
+        ),
       },
     ],
     [],

@@ -36,7 +36,11 @@ export default defineConfig({
       command: "npm run dev -w frontend",
       cwd: root,
       url: `http://127.0.0.1:${WEB_PORT}`,
-      env: { ACCOUNTABLE_API_PORT: String(API_PORT), ACCOUNTABLE_WEB_PORT: String(WEB_PORT), ACCOUNTABLE_VITE_CACHE_DIR: "node_modules/.vite-e2e" },
+      env: {
+        ACCOUNTABLE_API_PORT: String(API_PORT),
+        ACCOUNTABLE_WEB_PORT: String(WEB_PORT),
+        ACCOUNTABLE_VITE_CACHE_DIR: "node_modules/.vite-e2e",
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },

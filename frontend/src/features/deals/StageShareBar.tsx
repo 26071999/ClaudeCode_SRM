@@ -11,7 +11,10 @@ export function StageShareBar({ stages, onPick }: { stages: StageShare[]; onPick
   const visible = stages.filter((s) => s.value > 0);
   return (
     <div>
-      <div className="group/bar flex h-[18px] gap-[3px] overflow-hidden rounded-[9px] bg-page" aria-label="Open value by stage">
+      <div
+        className="group/bar flex h-[18px] gap-[3px] overflow-hidden rounded-[9px] bg-page"
+        aria-label="Open value by stage"
+      >
         {visible.map((s) => (
           <Link
             key={s.stage}

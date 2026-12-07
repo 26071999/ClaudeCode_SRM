@@ -31,7 +31,9 @@ def get_detail(conn: Connection, contact_id: int) -> ContactDetail:
         if contact.organization_id is not None
         else None
     )
-    contact_deals = sort_deals([deal_out(r) for r in conn.execute(deal_query().where(deals.c.contact_id == contact_id)).mappings()])
+    contact_deals = sort_deals(
+        [deal_out(r) for r in conn.execute(deal_query().where(deals.c.contact_id == contact_id)).mappings()]
+    )
     return ContactDetail(
         **contact.model_dump(),
         organization=org,
@@ -43,14 +45,18 @@ def get_detail(conn: Connection, contact_id: int) -> ContactDetail:
 def create(conn: Connection, data: ContactIn) -> ContactOut:
     check_ref(conn, organizations, data.organization_id, "organization_id", "organization")
     now = clock.now()
-    new_id = conn.execute(insert(contacts).values(**data.model_dump(), created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(contacts).values(**data.model_dump(), created_at=now, updated_at=now).returning(contacts.c.id)
+    ).scalar_one()
     return get_one(conn, new_id)
 
 
 def update_one(conn: Connection, contact_id: int, data: ContactIn) -> ContactOut:
     get_one(conn, contact_id)
     check_ref(conn, organizations, data.organization_id, "organization_id", "organization")
-    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data.model_dump(), updated_at=clock.now()))
+    conn.execute(
+        update(contacts).where(contacts.c.id == contact_id).values(**data.model_dump(), updated_at=clock.now())
+    )
     return get_one(conn, contact_id)
 
 
@@ -64,7 +70,10 @@ def _shared(contact_id: int):
 
 def delete_impact(conn: Connection, contact_id: int) -> ContactDeleteImpact:
     get_one(conn, contact_id)
-    count = lambda cond: conn.execute(select(func.count()).select_from(activities).where(cond)).scalar_one()  # noqa: E731
+
+    def count(cond) -> int:
+        return conn.execute(select(func.count()).select_from(activities).where(cond)).scalar_one()
+
     return ContactDeleteImpact(
         deals_kept=conn.execute(select(func.count()).where(deals.c.contact_id == contact_id)).scalar_one(),
         activities_deleted=count(_only_here(contact_id)),

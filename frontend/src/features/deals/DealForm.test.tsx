@@ -4,7 +4,15 @@ import { todayISO } from "../../lib/format";
 import { DealForm, dealSchema } from "./DealForm";
 import type { Deal } from "./hooks";
 
-const valid = { name: "x", organization_id: "", contact_id: "", stage: "new", value: "10", probability: "", close_date: "" };
+const valid = {
+  name: "x",
+  organization_id: "",
+  contact_id: "",
+  stage: "new",
+  value: "10",
+  probability: "",
+  close_date: "",
+};
 
 test("the Zod rules match the server's (R2.10)", () => {
   expect(dealSchema.safeParse(valid).success).toBe(true);
@@ -67,9 +75,21 @@ test("a typed probability is kept when the stage changes (concern 12)", async ()
 });
 
 const existing: Deal = {
-  id: 7, name: "Renewal", organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-  stage: "proposal", value: 1000, probability: 65, close_date: "2026-09-30", position: 0,
-  expected_revenue: 650, is_late: false, created_at: "2026-01-01T00:00:00", updated_at: "2026-01-01T00:00:00",
+  id: 7,
+  name: "Renewal",
+  organization_id: null,
+  organization_name: null,
+  contact_id: null,
+  contact_name: null,
+  stage: "proposal",
+  value: 1000,
+  probability: 65,
+  close_date: "2026-09-30",
+  position: 0,
+  expected_revenue: 650,
+  is_late: false,
+  created_at: "2026-01-01T00:00:00",
+  updated_at: "2026-01-01T00:00:00",
 };
 
 test("editing leaves out untouched probability and close date, so the server's stage rules apply", async () => {

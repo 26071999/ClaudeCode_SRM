@@ -52,7 +52,16 @@ export function RevenueLine({ months }: { months: Dashboard["months"] }) {
               activeDot={{ r: 5.5, fill: "var(--color-sea-green)", stroke: "var(--color-panel)", strokeWidth: 2 }}
               label={({ x, y, index }: { x?: number | string; y?: number | string; index?: number }) =>
                 index === months.length - 1 ? (
-                  <text key="last" x={Number(x)} y={Number(y) - 12} textAnchor="end" className="num" fontSize={12} fontWeight={600} fill="var(--color-midnight)">
+                  <text
+                    key="last"
+                    x={Number(x)}
+                    y={Number(y) - 12}
+                    textAnchor="end"
+                    className="num"
+                    fontSize={12}
+                    fontWeight={600}
+                    fill="var(--color-midnight)"
+                  >
                     {money(last.revenue_won)}
                   </text>
                 ) : (

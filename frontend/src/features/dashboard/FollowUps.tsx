@@ -31,9 +31,17 @@ export function FollowUps({ items, overdue }: { items: Dashboard["follow_ups"]; 
       ) : (
         <ul className="flex max-h-[420px] flex-col overflow-y-auto pr-1" aria-label="Open follow-ups">
           {items.map((f) => (
-            <li key={f.id} className="flex items-start gap-3 py-[11px] [&+&]:shadow-[0_-1px_0_var(--color-page)]" data-testid="follow-up">
+            <li
+              key={f.id}
+              className="flex items-start gap-3 py-[11px] [&+&]:shadow-[0_-1px_0_var(--color-page)]"
+              data-testid="follow-up"
+            >
               <span className="pt-0.5">
-                <Checkbox checked={false} label={`Mark done: ${f.description}`} onChange={() => markDone(f.id, f.description)} />
+                <Checkbox
+                  checked={false}
+                  label={`Mark done: ${f.description}`}
+                  onChange={() => markDone(f.id, f.description)}
+                />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{f.description}</div>
@@ -51,7 +59,12 @@ export function FollowUps({ items, overdue }: { items: Dashboard["follow_ups"]; 
                   )}
                 </div>
               </div>
-              <FollowUpTag date={f.follow_up_date} overdue={f.overdue} daysOverdue={f.days_overdue} dueSoon={f.due_soon} />
+              <FollowUpTag
+                date={f.follow_up_date}
+                overdue={f.overdue}
+                daysOverdue={f.days_overdue}
+                dueSoon={f.due_soon}
+              />
             </li>
           ))}
         </ul>

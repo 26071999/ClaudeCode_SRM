@@ -52,7 +52,12 @@ export function OrganizationPage() {
           {
             label: "Website",
             value: o.website ? (
-              <a href={o.website.startsWith("http") ? o.website : `https://${o.website}`} target="_blank" rel="noreferrer" className="text-sea-green-ink hover:underline">
+              <a
+                href={o.website.startsWith("http") ? o.website : `https://${o.website}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sea-green-ink hover:underline"
+              >
                 {o.website}
               </a>
             ) : (

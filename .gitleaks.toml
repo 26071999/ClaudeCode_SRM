@@ -1,0 +1,17 @@
+# gitleaks scans the working folder and the git history.
+# The git-ignored .env holds real local secrets on purpose, and the ignored
+# dependency and build folders are not ours, so they are skipped.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored files and folders"
+paths = [
+  '''(^|[\\/])\.env$''',
+  '''(^|[\\/])node_modules[\\/]''',
+  '''(^|[\\/])\.venv[\\/]''',
+  '''(^|[\\/])\.git[\\/]''',
+  '''(^|[\\/])(test-results|playwright-report|coverage|dist|\.pytest_cache|\.playwright-mcp)[\\/]''',
+  '''(^|[\\/])e2e[\\/]\.data[\\/]''',
+  '''(^|[\\/])backend[\\/]data[\\/].*\.db''',
+]

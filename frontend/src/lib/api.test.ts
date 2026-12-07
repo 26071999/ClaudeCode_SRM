@@ -26,9 +26,23 @@ test("unwrap returns data on success and throws on failure", async () => {
   const ok = new Response("{}", { status: 200 });
   await expect(unwrap(Promise.resolve({ data: { a: 1 }, response: ok }))).resolves.toEqual({ a: 1 });
   const bad = new Response("{}", { status: 404 });
-  await expect(unwrap(Promise.resolve({ error: { detail: "Contact not found" }, response: bad }))).rejects.toMatchObject({
+  await expect(
+    unwrap(Promise.resolve({ error: { detail: "Contact not found" }, response: bad })),
+  ).rejects.toMatchObject({
     status: 404,
     message: "Contact not found",
   });
   await expect(unwrap(Promise.reject(new TypeError("fetch failed")))).rejects.toMatchObject({ status: 0 });
+});
+
+test("422 items without a location, or with a top-level one, still get a message", () => {
+  const err = toApiError(422, { detail: [{ msg: "Bad request body" }, { loc: ["stage"] }] });
+  expect(err.fieldErrors).toEqual({ form: "Bad request body", stage: "Not valid" });
+});
+
+test("other failures keep the server's words, or say which status came back", () => {
+  expect(toApiError(409, { detail: "Already moved" }).message).toBe("Already moved");
+  expect(toApiError(500, null).message).toBe("The server answered 500");
+  expect(toApiError(404, {}).message).toBe("Not found");
+  expect(toApiError(422, { detail: "Plain words" }).fieldErrors).toEqual({});
 });

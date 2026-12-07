@@ -14,6 +14,14 @@ Only read the folder for the current change, the one named after the branch you'
 
 When a change is done, update `docs/spec.md` so it describes the product with the change in it, and update `docs/STATUS.md`.
 
+## Checks
+
+- `npm run check` runs every check and fails if any fails: Prettier, ESLint (TypeScript, React Hooks and accessibility rules) and `tsc` for the frontend; `ruff format`, `ruff check` and `ty` for the backend; a complexity limit of 15 per function on both sides; gitleaks across the repo (the git-ignored `.env` is allowed); and `npm test`, where the unit and API suites fail below 80% coverage.
+- `npm run check:quick` runs the same checks without the end-to-end tests.
+- `npm run format` fixes the formatting.
+- Run `npm run check` before calling a piece of work done, and fix what it finds without weakening a rule. If a rule doesn't suit the project, ask first.
+- gitleaks must be installed and on the PATH (on Windows: `winget install Gitleaks.Gitleaks`).
+
 ## Tests
 
 - `npm test` runs every suite: unit (Vitest), API (pytest) and end-to-end (Playwright, needs Chrome). It runs all three even if one fails, prints a summary, and exits non-zero if any failed.

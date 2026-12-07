@@ -4,7 +4,14 @@ import { drawer, uid } from "./helpers";
 test("add, search, filter, edit and delete a contact", async ({ page }) => {
   const name = `Robin Testa ${uid()}`;
   await page.goto("/contacts");
-  await expect(page.getByRole("columnheader")).toContainText(["Name", "Status", "Organization", "Job title", "Email", "Phone"]);
+  await expect(page.getByRole("columnheader")).toContainText([
+    "Name",
+    "Status",
+    "Organization",
+    "Job title",
+    "Email",
+    "Phone",
+  ]);
 
   await page.getByRole("button", { name: "Add contact" }).click();
   await drawer(page).getByLabel("Name").fill(name);

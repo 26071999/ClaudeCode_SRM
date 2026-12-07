@@ -12,7 +12,12 @@ CASES = json.loads((Path(__file__).resolve().parents[3] / "shared" / "rule-cases
 
 def test_default_probabilities():
     assert rules.DEFAULT_PROBABILITY == {
-        "new": 20, "qualified": 40, "proposal": 60, "negotiation": 80, "won": 100, "lost": 0,
+        "new": 20,
+        "qualified": 40,
+        "proposal": 60,
+        "negotiation": 80,
+        "won": 100,
+        "lost": 0,
     }
 
 
@@ -40,7 +45,16 @@ def test_late_open_vs_closed_and_today():
 
 @pytest.mark.parametrize(
     ("dollars", "cents"),
-    [(0, 0), (48200, 4820000), (0.1 + 0.2, 30), (19.99, 1999), (1.005, 101), (2.675, 268), ("12.345", 1235), (0.004, 0)],
+    [
+        (0, 0),
+        (48200, 4820000),
+        (0.1 + 0.2, 30),
+        (19.99, 1999),
+        (1.005, 101),
+        (2.675, 268),
+        ("12.345", 1235),
+        (0.004, 0),
+    ],
 )
 def test_dollars_to_cents_rounds_half_up(dollars, cents):
     assert rules.dollars_to_cents(dollars) == cents

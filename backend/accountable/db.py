@@ -1,7 +1,9 @@
 """Engine, shared metadata and connections. Areas register their tables on `metadata`."""
 
 from collections.abc import Iterator
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Connection, Engine, MetaData, create_engine, event
 
 from accountable import settings
@@ -39,3 +41,7 @@ def connection_dependency(engine: Engine):
 
 def get_connection() -> Iterator[Connection]:  # replaced per app via dependency_overrides
     raise RuntimeError("get_connection is wired up by create_app()")
+
+
+# The type routers use for "a connection for this request".
+DbConnection = Annotated[Connection, Depends(get_connection)]

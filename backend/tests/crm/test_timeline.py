@@ -12,7 +12,12 @@ def test_merged_newest_first(client, make):
     items = client.get(f"/api/deals/{d['id']}").json()["timeline"]
     assert [i["description"] for i in items] == ["Newest call", "Moved from Proposal to Negotiation", "Old note"]
     stage = items[1]
-    assert (stage["kind"], stage["type"], stage["from_stage"], stage["to_stage"]) == ("stage", "stage", "proposal", "negotiation")
+    assert (stage["kind"], stage["type"], stage["from_stage"], stage["to_stage"]) == (
+        "stage",
+        "stage",
+        "proposal",
+        "negotiation",
+    )
     assert stage["occurred_at"] == "2026-06-12T15:30:00"
 
 

@@ -59,7 +59,8 @@ def create(conn: Connection, data: DealIn) -> DealOut:
         close_date = clock.today()
     now = clock.now()
     new_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=data.name,
             organization_id=data.organization_id,
             contact_id=data.contact_id,
@@ -71,7 +72,8 @@ def create(conn: Connection, data: DealIn) -> DealOut:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     _renumber(conn, [new_id, *_column_ids(conn, data.stage, exclude=new_id)])
     return get_one(conn, new_id)
 
@@ -145,7 +147,10 @@ def _shared(deal_id: int):
 
 def delete_impact(conn: Connection, deal_id: int) -> DealDeleteImpact:
     get_one(conn, deal_id)
-    count = lambda table, cond: conn.execute(select(func.count()).select_from(table).where(cond)).scalar_one()  # noqa: E731
+
+    def count(table, cond) -> int:
+        return conn.execute(select(func.count()).select_from(table).where(cond)).scalar_one()
+
     return DealDeleteImpact(
         stage_events_deleted=count(stage_events, stage_events.c.deal_id == deal_id),
         activities_deleted=count(activities, _only_here(deal_id)),

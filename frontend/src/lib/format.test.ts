@@ -5,10 +5,13 @@ import {
   daysBetween,
   money,
   moneyShort,
+  monthLabel,
   parseDate,
   parseDateTime,
+  percent,
   toISODate,
   toISODateTime,
+  todayISO,
   wasDue,
 } from "./format";
 
@@ -49,4 +52,17 @@ test("was due wording and day counts", () => {
   expect(wasDue("2026-11-27")).toBe("Was due Nov 27");
   expect(daysBetween("2026-11-26", "2026-12-03")).toBe(7);
   expect(daysBetween("2026-03-28", "2026-03-30")).toBe(2); // across a daylight-saving change
+});
+
+test("negative short money, percents, month names and today's date", () => {
+  expect(moneyShort(-48200)).toBe("-$48.2k");
+  expect(percent(59.6)).toBe("60%");
+  expect(monthLabel(0)).toBe("Jan");
+  expect(todayISO(new Date(2026, 11, 7, 23, 30))).toBe("2026-12-07");
+  expect(todayISO()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("a date-time without a time is midnight", () => {
+  const d = parseDateTime("2026-12-02");
+  expect([d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2, 0, 0]);
 });

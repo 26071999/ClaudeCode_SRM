@@ -3,7 +3,16 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    field_validator,
+)
 
 from accountable.crm.rules import ActivityType, ContactStatus, Stage
 
@@ -23,9 +32,12 @@ OptionalLongText = Annotated[
     Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] | None, BeforeValidator(_blank_to_none)
 ]
 OptionalEmail = Annotated[
-    Annotated[str, StringConstraints(strip_whitespace=True, max_length=300, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")] | None,
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=300, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+    | None,
     BeforeValidator(_blank_to_none),
 ]
+
+
 def _whole_cents(v: float) -> float:
     """Money is whole cents (R2), so 10.55 is fine and 10.555 is refused rather than rounded quietly.
     Float noise is allowed: 0.1 + 0.2 (0.30000000000000004) still counts as 30 cents."""

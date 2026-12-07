@@ -139,6 +139,7 @@ def test_unknown_links_are_field_errors(client):
 def test_money_round_trip(make):
     assert make.deal(value=0.1 + 0.2)["value"] == 0.3
 
+
 def test_sub_cent_value_is_refused_not_rounded(client):
     res = client.post("/api/deals", json={"name": "x", "stage": "new", "value": 19.995})
     assert res.status_code == 422

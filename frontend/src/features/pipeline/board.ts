@@ -37,7 +37,14 @@ export function findStage(cols: Columns, dealId: number): Stage | undefined {
  * `original` is the deal as it was when the drag began. The stage rules are applied to it, not to the card's
  * mid-drag copy, so a card dragged out and back into its own column keeps its own probability and close date.
  */
-export function moveCard(cols: Columns, dealId: number, stage: Stage, index: number, today: string, original?: Deal): Columns {
+export function moveCard(
+  cols: Columns,
+  dealId: number,
+  stage: Stage,
+  index: number,
+  today: string,
+  original?: Deal,
+): Columns {
   const from = findStage(cols, dealId);
   if (!from) return cols;
   const deal = cols[from].find((d) => d.id === dealId)!;

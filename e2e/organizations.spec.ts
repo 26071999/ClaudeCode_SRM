@@ -4,7 +4,14 @@ import { drawer, uid } from "./helpers";
 test("add, search, sort, edit and delete an organization", async ({ page }) => {
   const name = `Testbed Labs ${uid()}`;
   await page.goto("/organizations");
-  await expect(page.getByRole("columnheader")).toContainText(["Name", "Industry", "Website", "Contacts", "Open deals", "Open value"]);
+  await expect(page.getByRole("columnheader")).toContainText([
+    "Name",
+    "Industry",
+    "Website",
+    "Contacts",
+    "Open deals",
+    "Open value",
+  ]);
 
   // Add
   await page.getByRole("button", { name: "Add organization" }).click();
@@ -47,12 +54,17 @@ test("add, search, sort, edit and delete an organization", async ({ page }) => {
 
   // The delete confirm shows what stays
   await page.getByRole("button", { name: "Delete Harbor Health" }).click();
-  await expect(page.getByRole("alertdialog")).toContainText(/Its \d+ contacts? and \d+ deals? will stay, with no organization\./);
+  await expect(page.getByRole("alertdialog")).toContainText(
+    /Its \d+ contacts? and \d+ deals? will stay, with no organization\./,
+  );
   await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
 
   await page.getByRole("button", { name: `Delete ${name}` }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Nothing else is linked to it.");
-  await page.getByRole("alertdialog").getByRole("button", { name: /^Delete/ }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: /^Delete/ })
+    .click();
   await expect(page.getByRole("row", { name })).toBeHidden();
   await page.reload();
   await expect(page.getByRole("row", { name: "Harbor Health" })).toBeVisible();

@@ -1,13 +1,12 @@
-from fastapi import APIRouter, Depends
-from sqlalchemy import Connection
+from fastapi import APIRouter
 
 from accountable.crm.schemas import Dashboard
 from accountable.crm.services import dashboard as svc
-from accountable.db import get_connection
+from accountable.db import DbConnection
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("", response_model=Dashboard)
-def get_dashboard(conn: Connection = Depends(get_connection)):
+def get_dashboard(conn: DbConnection):
     return svc.build(conn)

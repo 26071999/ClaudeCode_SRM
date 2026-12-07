@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { type FieldErrors, useForm, type UseFormRegister, type UseFormRegisterReturn } from "react-hook-form";
 import { z } from "zod";
 import { Field, Input, Select } from "../../components/ui/Field";
 import { FormFooter } from "../../components/ui/FormFooter";
@@ -25,7 +25,10 @@ export const dealSchema = z.object({
     .refine((v) => v === "" || Number.isFinite(Number(v)), "Enter an amount in dollars")
     .refine((v) => !Number.isFinite(Number(v)) || Number(v) >= 0, "Value can't be below $0")
     .refine((v) => !Number.isFinite(Number(v)) || Number(v) <= 1_000_000_000, "Value is too large")
-    .refine((v) => !Number.isFinite(Number(v)) || hasWholeCents(Number(v)), "Use whole cents (at most 2 decimal places)"),
+    .refine(
+      (v) => !Number.isFinite(Number(v)) || hasWholeCents(Number(v)),
+      "Use whole cents (at most 2 decimal places)",
+    ),
   probability: z
     .string()
     .trim()
@@ -38,7 +41,11 @@ export type DealValues = z.infer<typeof dealSchema>;
  * The body to send. Probability and close date go only when the user changed them, so the server's
  * stage rules fill in the rest (R2.2, concern 12).
  */
-export function dealBody(v: DealValues, touched: { probability?: boolean; close_date?: boolean }, isNew: boolean): DealCreate {
+export function dealBody(
+  v: DealValues,
+  touched: { probability?: boolean; close_date?: boolean },
+  isNew: boolean,
+): DealCreate {
   const body: DealCreate = {
     name: v.name.trim(),
     organization_id: idOrNull(v.organization_id),
@@ -51,6 +58,135 @@ export function dealBody(v: DealValues, touched: { probability?: boolean; close_
   return body;
 }
 
+/** The form's starting values: the deal being edited, or a blank deal in `stage`. */
+function dealDefaults(initial: Deal | undefined, defaultStage: Stage): DealValues {
+  const stage = initial?.stage ?? defaultStage;
+  return {
+    name: initial?.name ?? "",
+    organization_id: String(initial?.organization_id ?? ""),
+    contact_id: String(initial?.contact_id ?? ""),
+    stage,
+    value: initial ? String(initial.value) : "",
+    probability: String(initial?.probability ?? defaultProbability(stage)),
+    close_date: initial?.close_date ?? "",
+  };
+}
+
+/**
+ * The close date a stage change puts in, or undefined to leave it alone. An edited deal gets today when it moves
+ * to a closed stage and its saved date otherwise; a new deal gets today only when it closes with no date yet.
+ */
+function refilledCloseDate(stage: Stage, initial: Deal | undefined, current: string): string | undefined {
+  const closing = CLOSED_STAGES.includes(stage);
+  if (initial) return closing && stage !== initial.stage ? todayISO() : (initial.close_date ?? "");
+  return closing && !current ? todayISO() : undefined;
+}
+
+type StageRefill = Partial<Pick<DealValues, "probability" | "close_date">>;
+
+/** What a stage change refills: only the fields the user hasn't typed in (the same rule as the server). */
+function stageRefill(
+  stage: Stage,
+  initial: Deal | undefined,
+  typed: { probability: boolean; close_date: boolean },
+  currentCloseDate: string,
+): StageRefill {
+  const refill: StageRefill = {};
+  if (!typed.probability) refill.probability = String(defaultProbability(stage));
+  const closeDate = typed.close_date ? undefined : refilledCloseDate(stage, initial, currentCloseDate);
+  if (closeDate !== undefined) refill.close_date = closeDate;
+  return refill;
+}
+
+type FieldGroupProps = { register: UseFormRegister<DealValues>; errors: FieldErrors<DealValues> };
+
+function contactLabel(c: { name: string; organization_name?: string | null }) {
+  return c.organization_name ? `${c.name} (${c.organization_name})` : c.name;
+}
+
+function LinkFields({
+  register,
+  errors,
+  organizations,
+  contacts,
+}: FieldGroupProps & Pick<DealFormProps, "organizations" | "contacts">) {
+  return (
+    <div className="grid grid-cols-2 gap-3.5">
+      <Field label="Organization" error={errors.organization_id?.message}>
+        {(a) => (
+          <Select {...a} {...register("organization_id")}>
+            <option value="">No organization</option>
+            {organizations.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label="Main contact" error={errors.contact_id?.message}>
+        {(a) => (
+          <Select {...a} {...register("contact_id")}>
+            <option value="">No main contact</option>
+            {contacts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {contactLabel(c)}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+    </div>
+  );
+}
+
+function ValueAndDateFields({ register, errors }: FieldGroupProps) {
+  return (
+    <div className="grid grid-cols-2 gap-3.5">
+      <Field label="Value (USD)" error={errors.value?.message}>
+        {(a) => (
+          <Input {...a} {...register("value")} type="number" inputMode="decimal" min={0} step="any" placeholder="$0" />
+        )}
+      </Field>
+      <Field label="Close date" error={errors.close_date?.message}>
+        {(a) => <Input {...a} {...register("close_date")} type="date" />}
+      </Field>
+    </div>
+  );
+}
+
+function StageFields({ register, errors, stageField }: FieldGroupProps & { stageField: UseFormRegisterReturn }) {
+  return (
+    <div className="grid grid-cols-2 gap-3.5">
+      <Field label="Stage" error={errors.stage?.message}>
+        {(a) => (
+          <Select {...a} {...stageField}>
+            {STAGES.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label="Probability (%)" error={errors.probability?.message} hint="Set by the stage unless you change it">
+        {(a) => (
+          <Input {...a} {...register("probability")} type="number" inputMode="numeric" min={0} max={100} step={1} />
+        )}
+      </Field>
+    </div>
+  );
+}
+
+type DealFormProps = {
+  initial?: Deal;
+  defaultStage?: Stage;
+  organizations: { id: number; name: string }[];
+  contacts: { id: number; name: string; organization_name?: string | null }[];
+  onSubmit: (body: DealCreate) => Promise<unknown>;
+  onCancel: () => void;
+};
+
 export function DealForm({
   initial,
   defaultStage = "new",
@@ -58,15 +194,7 @@ export function DealForm({
   contacts,
   onSubmit,
   onCancel,
-}: {
-  initial?: Deal;
-  defaultStage?: Stage;
-  organizations: { id: number; name: string }[];
-  contacts: { id: number; name: string; organization_name?: string | null }[];
-  onSubmit: (body: DealCreate) => Promise<unknown>;
-  onCancel: () => void;
-}) {
-  const stage0 = initial?.stage ?? defaultStage;
+}: DealFormProps) {
   const {
     register,
     handleSubmit,
@@ -75,36 +203,23 @@ export function DealForm({
     getFieldState,
     getValues,
     formState: { errors, isSubmitting, dirtyFields },
-  } = useForm<DealValues>({
-    resolver: zodResolver(dealSchema),
-    defaultValues: {
-      name: initial?.name ?? "",
-      organization_id: String(initial?.organization_id ?? ""),
-      contact_id: String(initial?.contact_id ?? ""),
-      stage: stage0,
-      value: initial ? String(initial.value) : "",
-      probability: String(initial?.probability ?? defaultProbability(stage0)),
-      close_date: initial?.close_date ?? "",
-    },
-  });
+  } = useForm<DealValues>({ resolver: zodResolver(dealSchema), defaultValues: dealDefaults(initial, defaultStage) });
 
-  // A stage change refills the fields the user hasn't typed in (the same rule as the server).
   const stageField = register("stage", {
     onChange: (e) => {
-      const stage = e.target.value as Stage;
-      if (!getFieldState("probability").isDirty) setValue("probability", String(defaultProbability(stage)));
-      if (initial && !getFieldState("close_date").isDirty) {
-        const changed = stage !== initial.stage;
-        setValue("close_date", changed && CLOSED_STAGES.includes(stage) ? todayISO() : (initial.close_date ?? ""));
-      } else if (!initial && !getFieldState("close_date").isDirty && CLOSED_STAGES.includes(stage) && !getValues("close_date")) {
-        setValue("close_date", todayISO());
-      }
+      const typed = {
+        probability: getFieldState("probability").isDirty,
+        close_date: getFieldState("close_date").isDirty,
+      };
+      const refill = stageRefill(e.target.value as Stage, initial, typed, getValues("close_date"));
+      for (const [field, value] of Object.entries(refill)) setValue(field as keyof StageRefill, value);
     },
   });
 
   const submit = handleSubmit(async (v) => {
+    const touched = { probability: !!dirtyFields.probability, close_date: !!dirtyFields.close_date };
     try {
-      await onSubmit(dealBody(v, { probability: !!dirtyFields.probability, close_date: !!dirtyFields.close_date }, !initial));
+      await onSubmit(dealBody(v, touched, !initial));
     } catch (err) {
       showServerErrors(err, setError, Object.keys(dealSchema.shape));
     }
@@ -113,58 +228,11 @@ export function DealForm({
   return (
     <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-1">
       <Field label="Deal name" error={errors.name?.message}>
-        {(a) => <Input {...a} {...register("name")} autoComplete="off" autoFocus />}
+        {(a) => <Input {...a} {...register("name")} autoComplete="off" data-autofocus />}
       </Field>
-      <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Organization" error={errors.organization_id?.message}>
-          {(a) => (
-            <Select {...a} {...register("organization_id")}>
-              <option value="">No organization</option>
-              {organizations.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Main contact" error={errors.contact_id?.message}>
-          {(a) => (
-            <Select {...a} {...register("contact_id")}>
-              <option value="">No main contact</option>
-              {contacts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.organization_name ? `${c.name} (${c.organization_name})` : c.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      </div>
-      <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Value (USD)" error={errors.value?.message}>
-          {(a) => <Input {...a} {...register("value")} type="number" inputMode="decimal" min={0} step="any" placeholder="$0" />}
-        </Field>
-        <Field label="Close date" error={errors.close_date?.message}>
-          {(a) => <Input {...a} {...register("close_date")} type="date" />}
-        </Field>
-      </div>
-      <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Stage" error={errors.stage?.message}>
-          {(a) => (
-            <Select {...a} {...stageField}>
-              {STAGES.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Probability (%)" error={errors.probability?.message} hint="Set by the stage unless you change it">
-          {(a) => <Input {...a} {...register("probability")} type="number" inputMode="numeric" min={0} max={100} step={1} />}
-        </Field>
-      </div>
+      <LinkFields register={register} errors={errors} organizations={organizations} contacts={contacts} />
+      <ValueAndDateFields register={register} errors={errors} />
+      <StageFields register={register} errors={errors} stageField={stageField} />
       <FormFooter onCancel={onCancel} submitLabel={initial ? "Save changes" : "Add deal"} busy={isSubmitting} />
     </form>
   );

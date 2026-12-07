@@ -200,10 +200,10 @@ def load(conn: Connection, now: datetime) -> None:
     for name, industry, website in ORGANIZATIONS:
         org_ids.append(
             conn.execute(
-                insert(organizations).values(
-                    name=name, industry=industry, website=website, notes=ORG_NOTES.get(name), **stamps
-                )
-            ).inserted_primary_key[0]
+                insert(organizations)
+                .values(name=name, industry=industry, website=website, notes=ORG_NOTES.get(name), **stamps)
+                .returning(organizations.c.id)
+            ).scalar_one()
         )
 
     contact_ids = []
@@ -212,7 +212,8 @@ def load(conn: Connection, now: datetime) -> None:
         domain = ORGANIZATIONS[org][2] if org is not None else "mail.example"
         contact_ids.append(
             conn.execute(
-                insert(contacts).values(
+                insert(contacts)
+                .values(
                     name=name,
                     email=f"{first}.{last.replace(' ', '')}@{domain}",
                     phone=f"+1 555 01{len(contact_ids):02d}",
@@ -221,7 +222,8 @@ def load(conn: Connection, now: datetime) -> None:
                     status=status,
                     **stamps,
                 )
-            ).inserted_primary_key[0]
+                .returning(contacts.c.id)
+            ).scalar_one()
         )
 
     deal_ids: dict[str, int] = {}
@@ -230,7 +232,8 @@ def load(conn: Connection, now: datetime) -> None:
 
     def add_deal(name, org, contact, stage, value, close_date, probability):
         deal_ids[name] = conn.execute(
-            insert(deals).values(
+            insert(deals)
+            .values(
                 name=name,
                 organization_id=org_ids[org],
                 contact_id=contact_ids[contact],
@@ -241,7 +244,8 @@ def load(conn: Connection, now: datetime) -> None:
                 position=positions[stage],
                 **stamps,
             )
-        ).inserted_primary_key[0]
+            .returning(deals.c.id)
+        ).scalar_one()
         deal_contact[name] = contact_ids[contact]
         positions[stage] += 1
 
@@ -254,7 +258,10 @@ def load(conn: Connection, now: datetime) -> None:
         add_deal(name, org, contact, stage, value, closed_on, None)
         conn.execute(
             insert(stage_events).values(
-                deal_id=deal_ids[name], from_stage=came_from, to_stage=stage, occurred_at=min(_at(closed_on, 15, 30), now)
+                deal_id=deal_ids[name],
+                from_stage=came_from,
+                to_stage=stage,
+                occurred_at=min(_at(closed_on, 15, 30), now),
             )
         )
 

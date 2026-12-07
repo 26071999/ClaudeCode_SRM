@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 /** A short unique suffix, so specs don't trip over each other's records in the shared test database. */
 export const uid = () => Math.random().toString(36).slice(2, 7);
 
-export async function api<T = any>(page: Page, path: string): Promise<T> {
+export async function api<T>(page: Page, path: string): Promise<T> {
   const res = await page.request.get(path);
   expect(res.ok(), `${path} answered ${res.status()}`).toBeTruthy();
   return res.json();

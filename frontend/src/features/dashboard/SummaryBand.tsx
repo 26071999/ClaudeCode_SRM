@@ -30,7 +30,13 @@ function Tile({
         <i className={cn("size-2 rounded-full", dot)} />
         {label}
       </div>
-      <div className={cn("num mt-2 mb-1 text-[32px] leading-9 font-semibold tracking-tight", danger ? "text-raspberry" : "text-white")} data-testid={testId}>
+      <div
+        className={cn(
+          "num mt-2 mb-1 text-[32px] leading-9 font-semibold tracking-tight",
+          danger ? "text-raspberry" : "text-white",
+        )}
+        data-testid={testId}
+      >
         {figure}
       </div>
       <div className="text-xs leading-4 text-sea-mist">{sub}</div>
@@ -65,7 +71,10 @@ export function SummaryBand({ data, now = new Date() }: { data: Dashboard; now?:
       </>
     );
   return (
-    <section className="grid grid-cols-[1.1fr_2fr] items-center gap-8 rounded-band bg-midnight px-8 py-7 text-white" aria-label="Summary">
+    <section
+      className="grid grid-cols-[1.1fr_2fr] items-center gap-8 rounded-band bg-midnight px-8 py-7 text-white"
+      aria-label="Summary"
+    >
       <div>
         <div className="mb-1 text-xs text-sea-mist">{longDate(now)}</div>
         <h1 className="text-[28px] leading-9 font-semibold">{greeting(now)}</h1>
@@ -74,9 +83,30 @@ export function SummaryBand({ data, now = new Date() }: { data: Dashboard; now?:
         </p>
       </div>
       <div className="grid grid-cols-4 gap-3">
-        <Tile to="/pipeline" dot="bg-sea-green" label="Open pipeline" figure={money(t.open_value)} sub={plural(t.open_count, "open deal")} testId="tile-open" />
-        <Tile to="/pipeline" dot="bg-marigold" label="Expected revenue" figure={money(t.expected_revenue)} sub="Value × probability" testId="tile-expected" />
-        <Tile to="/pipeline#won" dot="bg-coral" label="Won this month" figure={money(t.won_this_month)} sub={change} testId="tile-won" />
+        <Tile
+          to="/pipeline"
+          dot="bg-sea-green"
+          label="Open pipeline"
+          figure={money(t.open_value)}
+          sub={plural(t.open_count, "open deal")}
+          testId="tile-open"
+        />
+        <Tile
+          to="/pipeline"
+          dot="bg-marigold"
+          label="Expected revenue"
+          figure={money(t.expected_revenue)}
+          sub="Value × probability"
+          testId="tile-expected"
+        />
+        <Tile
+          to="/pipeline#won"
+          dot="bg-coral"
+          label="Won this month"
+          figure={money(t.won_this_month)}
+          sub={change}
+          testId="tile-won"
+        />
         <Tile
           onClick={() => document.getElementById("followups")?.scrollIntoView({ behavior: "smooth", block: "start" })}
           dot="bg-raspberry"

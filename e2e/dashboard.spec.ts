@@ -16,9 +16,14 @@ test("tiles match the API, and marking a deal Won updates them", async ({ page }
   expect(dollars(await page.getByTestId("tile-overdue").textContent())).toBe(d.tiles.overdue_count);
 
   // The pie total equals the 12-month revenue total.
-  expect(d.industries.total).toBeCloseTo(d.months.reduce((t, m) => t + m.revenue_won, 0), 2);
+  expect(d.industries.total).toBeCloseTo(
+    d.months.reduce((t, m) => t + m.revenue_won, 0),
+    2,
+  );
 
-  const deal = await (await page.request.post("/api/deals", { data: { name: `Big win ${uid()}`, stage: "negotiation", value: 5000 } })).json();
+  const deal = await (
+    await page.request.post("/api/deals", { data: { name: `Big win ${uid()}`, stage: "negotiation", value: 5000 } })
+  ).json();
   await page.goto(`/deals/${deal.id}`);
   await page.getByRole("button", { name: "Edit" }).first().click();
   await drawer(page).getByLabel("Stage", { exact: true }).selectOption({ label: "Won" });
@@ -26,7 +31,9 @@ test("tiles match the API, and marking a deal Won updates them", async ({ page }
   await expect(drawer(page)).toBeHidden();
 
   await page.goto("/");
-  await expect(page.getByTestId("tile-won")).toHaveText(new RegExp(`\\$${(Math.round(d.tiles.won_this_month) + 5000).toLocaleString("en-US")}`));
+  await expect(page.getByTestId("tile-won")).toHaveText(
+    new RegExp(`\\$${(Math.round(d.tiles.won_this_month) + 5000).toLocaleString("en-US")}`),
+  );
   const lastMonth = d.months[d.months.length - 1].revenue_won + 5000;
   await expect(page.getByTestId("revenue-chart")).toContainText(`$${Math.round(lastMonth).toLocaleString("en-US")}`);
 });

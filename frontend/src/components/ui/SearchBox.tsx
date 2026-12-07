@@ -1,4 +1,5 @@
 import { Search, X } from "lucide-react";
+import type { KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 
 export function SearchBox({
@@ -7,12 +8,14 @@ export function SearchBox({
   placeholder = "Search",
   label,
   className,
+  onKeyDown,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   label?: string;
   className?: string;
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 }) {
   return (
     <label
@@ -26,12 +29,18 @@ export function SearchBox({
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={label ?? placeholder}
         className="w-full min-w-0 border-0 bg-transparent text-midnight outline-none placeholder:text-slate [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
-        <button type="button" aria-label="Clear search" onClick={() => onChange("")} className="text-slate hover:text-midnight">
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+          className="text-slate hover:text-midnight"
+        >
           <X size={14} />
         </button>
       )}

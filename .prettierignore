@@ -1,0 +1,5 @@
+# Generated files and build output.
+frontend/src/lib/api-types.ts
+frontend/openapi.json
+frontend/dist/
+frontend/coverage/

@@ -33,7 +33,9 @@ export function ActivityDrawer({
         onCancel={() => onOpenChange(false)}
         onSubmit={async (body) => {
           await save.mutateAsync({ id: activity?.id, body });
-          toast.success(activity ? "Changes saved" : body.follow_up_date ? "Activity logged with a follow-up" : "Activity logged");
+          toast.success(
+            activity ? "Changes saved" : body.follow_up_date ? "Activity logged with a follow-up" : "Activity logged",
+          );
           onOpenChange(false);
         }}
       />

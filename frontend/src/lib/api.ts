@@ -45,9 +45,7 @@ function cleanMessage(msg: string): string {
 }
 
 /** Unwraps an openapi-fetch result: returns the data or throws an ApiError. */
-export async function unwrap<T>(
-  call: Promise<{ data?: T; error?: unknown; response: Response }>,
-): Promise<T> {
+export async function unwrap<T>(call: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T> {
   let result: { data?: T; error?: unknown; response: Response };
   try {
     result = await call;

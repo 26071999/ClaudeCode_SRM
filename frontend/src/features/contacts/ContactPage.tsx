@@ -100,7 +100,11 @@ export function ContactPage() {
       </div>
       <ContactDrawer open={editing} contact={c} onOpenChange={setEditing} />
       <ActivityDrawer open={logging} contactId={c.id} onOpenChange={setLogging} />
-      <DeleteContactDialog contact={deleting ? c : null} onClose={() => setDeleting(false)} onDeleted={() => navigate("/contacts")} />
+      <DeleteContactDialog
+        contact={deleting ? c : null}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => navigate("/contacts")}
+      />
     </>
   );
 }

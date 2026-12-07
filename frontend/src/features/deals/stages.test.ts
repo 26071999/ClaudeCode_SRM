@@ -21,5 +21,9 @@ test("each stage maps to its brand colour (concern 3)", () => {
 });
 
 test("chart series follow the brand order", () => {
-  expect(chartColors.series.slice(0, 3)).toEqual(["var(--color-sea-green)", "var(--color-marigold)", "var(--color-coral)"]);
+  expect(chartColors.series.slice(0, 3)).toEqual([
+    "var(--color-sea-green)",
+    "var(--color-marigold)",
+    "var(--color-coral)",
+  ]);
 });

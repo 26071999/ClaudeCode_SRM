@@ -14,7 +14,10 @@ from accountable.crm.tables import contacts, deals, organizations
 
 def is_empty(engine: Engine) -> bool:
     with engine.connect() as conn:
-        return all(conn.execute(select(func.count()).select_from(t)).scalar_one() == 0 for t in (organizations, contacts, deals))
+        return all(
+            conn.execute(select(func.count()).select_from(t)).scalar_one() == 0
+            for t in (organizations, contacts, deals)
+        )
 
 
 def load(engine: Engine) -> None:

@@ -42,7 +42,7 @@ export function DataTable<T>({
   emptyText,
 }: {
   data: T[];
-  columns: ColumnDef<T, any>[];
+  columns: ColumnDef<T, unknown>[];
   search?: string;
   searchText?: (row: T) => (string | number | null | undefined)[];
   onClearSearch?: () => void;
@@ -105,7 +105,9 @@ export function DataTable<T>({
                   <th
                     key={header.id}
                     scope="col"
-                    aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : canSort ? "none" : undefined}
+                    aria-sort={
+                      sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : canSort ? "none" : undefined
+                    }
                     className={cn(
                       "px-2 pb-2.5 text-xs font-semibold whitespace-nowrap text-slate",
                       align === "right" && "text-right",

@@ -53,7 +53,9 @@ export function useUpdateDeal() {
 }
 
 export function moveDeal(id: number, stage: Stage, index: number) {
-  return unwrap(client.POST("/api/deals/{deal_id}/move", { params: { path: { deal_id: id } }, body: { stage, index } }));
+  return unwrap(
+    client.POST("/api/deals/{deal_id}/move", { params: { path: { deal_id: id } }, body: { stage, index } }),
+  );
 }
 
 export function useDeleteDeal() {

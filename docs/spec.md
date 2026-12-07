@@ -239,13 +239,15 @@ For a .NET reader: FastAPI is like ASP.NET Core minimal APIs, and Pydantic model
 package.json            npm scripts, workspaces: ["frontend"]
 pyproject.toml, uv.lock backend Python project (uv); `accountable` is an installable package
 scripts/test-all.mjs    `npm test`: runs the three suites and prints a summary
+scripts/check.mjs       `npm run check`: formatting, lint, types, secrets and tests, then a summary
+eslint.config.mjs, .prettierrc.json, .gitleaks.toml   check settings (ruff and ty are in pyproject.toml)
 shared/
   rule-cases.json       late / expected-revenue cases read by both pytest and Vitest
 backend/
   accountable/
     main.py             create_app(): builds the FastAPI app, adds the host check, includes each area's routers; `app = create_app()`
     settings.py         reads environment variables once (database path, allowed hosts, later the Supabase URL)
-    db.py               engine from settings, shared metadata, get_connection(); SQLite PRAGMA only when SQLite
+    db.py               engine from settings, shared metadata, get_connection() and the `DbConnection` type routers take; SQLite PRAGMA only when SQLite
     clock.py            today() and now(), the one source of "today"
     errors.py           NotFound and FieldError, turned into 404 and per-field 422 answers
     seed.py             `python -m accountable.seed`: recreates the tables and loads each area's sample data
@@ -353,17 +355,22 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | `npm run seed` | `uv run python -m accountable.seed --reset` |
 | `npm run gen:types` | `uv run python -m accountable.export_openapi frontend/openapi.json`, then `openapi-typescript` writes `frontend/src/lib/api-types.ts`. Run after any API change. |
 | `npm test` | `scripts/test-all.mjs`: the unit, API and end-to-end suites in turn, then a summary. |
-| `npm run test:unit`, `test:api`, `test:e2e` | One suite at a time. |
+| `npm run test:unit`, `test:api`, `test:e2e` | One suite at a time. The unit (Vitest) and API (pytest) suites measure coverage and fail below 80%. |
+| `npm run check` | `scripts/check.mjs`: every check in turn, then a summary; fails if any failed. Prettier and ESLint (frontend and `e2e/`), `tsc` (frontend), `ruff format --check`, `ruff check` and `ty` (backend), gitleaks (git history and working folder), then `npm test`. |
+| `npm run check:quick` | The same, with the unit and API suites in place of `npm test`, so no end-to-end tests. |
+| `npm run format` | Prettier and `ruff format` fix the formatting. |
+
+**Check rules.** ESLint uses the recommended sets of `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y` (config in `eslint.config.mjs`), with Prettier's clashing rules off. The React Hooks and accessibility sets apply to `frontend/src` only, since `e2e/` has no React code. In `e2e/`, `no-empty-pattern` allows `{}` as a parameter, because Playwright requires an object pattern as a fixture's first argument (agreed 2026-12-07). Warnings, such as TanStack Table's `incompatible-library` notice for the React Compiler (not used here), are shown but don't fail the check. Ruff uses its default rules plus `C901` (config in `pyproject.toml`). Both cap cyclomatic complexity at 15 per function. Line width is 120 for both formatters. gitleaks uses `.gitleaks.toml`: the default rules, skipping the git-ignored `.env`, dependency, build and data folders. gitleaks must be on the PATH (Windows: `winget install Gitleaks.Gitleaks`). For a .NET reader: ESLint and ruff are like Roslyn analyzers whose errors fail the build, Prettier and `ruff format` like `dotnet format`, and `tsc` and `ty` like the compiler's type check.
 
 ### Tests
 
 - **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, timeline, dashboard figures against a small known data set (12-month buckets, funnel, overdue, industry grouping with top four plus Other and its total equal to the 12-month revenue), validation errors including whole cents, the host check, the seed, and the committed `frontend/openapi.json` matching the app. Each test gets a fresh temporary database and an app from `create_app()`.
-- **Frontend (Vitest):** money and date formatting, late and expected-revenue rules, follow-up tags, board moves and failed-move rollback, the collision rule, table search and sort, forms, the confirm dialog, dashboard wording, and refreshing after a delete.
+- **Frontend (Vitest):** component tests render pages with the real API client against a fake backend (`frontend/src/test/`: `fakeApi` routes, `renderPage`/`renderApp`, typed sample records), covering every page, drawer, dialog, the shell and global search, the board (keyboard and pointer moves, rollback) and the dashboard charts; plus money and date formatting, late and expected-revenue rules, follow-up tags, board moves and failed-move rollback, the collision rule, table search and sort, forms, the confirm dialog, dashboard wording, and refreshing after a delete.
 - **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** starts the backend on port 8001 with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend on port 5174 (with its own Vite cache folder, `ACCOUNTABLE_VITE_CACHE_DIR`) proxying to it (concern 15). Covers: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; a drop outside the board puts the card back; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; a failed timeline action shows a toast; every rail item opens its page; dashboard tiles and stage-bar parts open the board at the right column; the industry pie shows and its centre changes on hover; reset brings back the sample data; no console errors on any page.
 
 ## How a change is checked
 
 1. Someone non-technical can start Accountable with the documented commands, open it in a browser and land on the dashboard, with data on every screen.
-2. `npm test` passes.
+2. `npm run check` passes (it includes `npm test`).
 3. Someone has used the changed parts end to end in a real browser, the way a salesperson would: each affected screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 4. Every screen is sharp, modern and professional, and follows the brand.

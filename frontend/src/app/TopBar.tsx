@@ -11,9 +11,10 @@ type Crumb = { label: string; to?: string };
 export function TopBar() {
   const matches = useMatches();
   const pageTitle = usePageTitleValue();
-  const routeCrumbs = matches.flatMap((m) => ((m.handle as { crumbs?: Crumb[] } | undefined)?.crumbs ?? []));
+  const routeCrumbs = matches.flatMap((m) => (m.handle as { crumbs?: Crumb[] } | undefined)?.crumbs ?? []);
   // A record page names itself (for example "Deals / Enterprise renewal").
-  const crumbs = pageTitle && routeCrumbs.length > 1 ? [...routeCrumbs.slice(0, -1), { label: pageTitle }] : routeCrumbs;
+  const crumbs =
+    pageTitle && routeCrumbs.length > 1 ? [...routeCrumbs.slice(0, -1), { label: pageTitle }] : routeCrumbs;
   const addDeal = useAddDeal();
   return (
     <header className="flex items-center justify-between gap-4">

@@ -56,7 +56,11 @@ export function LinkedList({
   return (
     <Panel>
       <PanelHeader title={title} action={action} />
-      {children.length === 0 ? <p className="py-4 text-slate">{empty}</p> : <ul className="flex flex-col">{children}</ul>}
+      {children.length === 0 ? (
+        <p className="py-4 text-slate">{empty}</p>
+      ) : (
+        <ul className="flex flex-col">{children}</ul>
+      )}
     </Panel>
   );
 }

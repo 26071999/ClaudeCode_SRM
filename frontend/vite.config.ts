@@ -48,5 +48,12 @@ export default defineConfig({
     setupFiles: ["./src/test-setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      // Tests and generated API types are not code to cover.
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test-setup.ts", "src/test/**", "src/lib/api-types.ts"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

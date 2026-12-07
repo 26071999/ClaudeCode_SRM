@@ -36,7 +36,9 @@ export function DealDrawer({
           const saved = deal ? await update.mutateAsync({ id: deal.id, body }) : await create.mutateAsync(body);
           if (!deal) toast.success(`${saved.name} added to ${stageLabel(saved.stage)}`);
           else if (saved.stage !== deal.stage)
-            toast.success(`${saved.name} moved to ${stageLabel(saved.stage)}. Probability is now ${saved.probability}%.`);
+            toast.success(
+              `${saved.name} moved to ${stageLabel(saved.stage)}. Probability is now ${saved.probability}%.`,
+            );
           else toast.success("Changes saved");
           onOpenChange(false);
           onSaved?.(saved);

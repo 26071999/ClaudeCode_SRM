@@ -26,10 +26,22 @@ export function ContactsPage() {
   const [editing, setEditing] = useState<{ open: boolean; contact?: Contact }>({ open: false });
   const [deleting, setDeleting] = useState<Contact | null>(null);
 
-  const columns = useMemo<ColumnDef<Contact, any>[]>(
+  const columns = useMemo<ColumnDef<Contact, unknown>[]>(
     () => [
-      { id: "name", header: "Name", accessorFn: (c) => c.name, sortingFn: "text", cell: ({ row }) => <span className="font-semibold">{row.original.name}</span> },
-      { id: "status", header: "Status", accessorFn: (c) => c.status, sortingFn: orderSort(STATUS_ORDER, (c: Contact) => c.status), cell: ({ row }) => <StatusPill status={row.original.status} /> },
+      {
+        id: "name",
+        header: "Name",
+        accessorFn: (c) => c.name,
+        sortingFn: "text",
+        cell: ({ row }) => <span className="font-semibold">{row.original.name}</span>,
+      },
+      {
+        id: "status",
+        header: "Status",
+        accessorFn: (c) => c.status,
+        sortingFn: orderSort(STATUS_ORDER, (c: Contact) => c.status),
+        cell: ({ row }) => <StatusPill status={row.original.status} />,
+      },
       {
         id: "organization",
         header: "Organization",
@@ -43,22 +55,47 @@ export function ContactsPage() {
             muted(null)
           ),
       },
-      { id: "job_title", header: "Job title", accessorFn: (c) => c.job_title ?? undefined, sortUndefined: "last", sortingFn: "text", cell: ({ row }) => muted(row.original.job_title) },
-      { id: "email", header: "Email", accessorFn: (c) => c.email ?? undefined, sortUndefined: "last", sortingFn: "text", cell: ({ row }) => <span className="text-slate">{row.original.email ?? "-"}</span> },
-      { id: "phone", header: "Phone", accessorFn: (c) => c.phone ?? undefined, sortUndefined: "last", sortingFn: "text", cell: ({ row }) => <span className="num text-xs text-slate">{row.original.phone ?? "-"}</span> },
+      {
+        id: "job_title",
+        header: "Job title",
+        accessorFn: (c) => c.job_title ?? undefined,
+        sortUndefined: "last",
+        sortingFn: "text",
+        cell: ({ row }) => muted(row.original.job_title),
+      },
+      {
+        id: "email",
+        header: "Email",
+        accessorFn: (c) => c.email ?? undefined,
+        sortUndefined: "last",
+        sortingFn: "text",
+        cell: ({ row }) => <span className="text-slate">{row.original.email ?? "-"}</span>,
+      },
+      {
+        id: "phone",
+        header: "Phone",
+        accessorFn: (c) => c.phone ?? undefined,
+        sortUndefined: "last",
+        sortingFn: "text",
+        cell: ({ row }) => <span className="num text-xs text-slate">{row.original.phone ?? "-"}</span>,
+      },
       {
         id: "actions",
         header: () => <span className="sr-only">Actions</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <RowActions name={row.original.name} onEdit={() => setEditing({ open: true, contact: row.original })} onDelete={() => setDeleting(row.original)} />
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setEditing({ open: true, contact: row.original })}
+            onDelete={() => setDeleting(row.original)}
+          />
         ),
       },
     ],
     [],
   );
 
-  const all = contacts.data ?? [];
+  const all = useMemo(() => contacts.data ?? [], [contacts.data]);
   const filtered = useMemo(() => (status === "all" ? all : all.filter((c) => c.status === status)), [all, status]);
 
   if (contacts.isPending) return <Loading label="Loading contacts" />;
@@ -111,10 +148,18 @@ export function ContactsPage() {
           onRowClick={(c) => navigate(`/contacts/${c.id}`)}
           rowLabel={(c) => c.name}
           noun="contacts"
-          emptyText={status === "all" ? "No contacts yet." : `No ${options.find((o) => o.key === status)!.label.toLowerCase()} yet.`}
+          emptyText={
+            status === "all"
+              ? "No contacts yet."
+              : `No ${options.find((o) => o.key === status)!.label.toLowerCase()} yet.`
+          }
         />
       </TablePanel>
-      <ContactDrawer open={editing.open} contact={editing.contact} onOpenChange={(open) => setEditing((s) => ({ ...s, open }))} />
+      <ContactDrawer
+        open={editing.open}
+        contact={editing.contact}
+        onOpenChange={(open) => setEditing((s) => ({ ...s, open }))}
+      />
       <DeleteContactDialog contact={deleting} onClose={() => setDeleting(null)} />
     </>
   );

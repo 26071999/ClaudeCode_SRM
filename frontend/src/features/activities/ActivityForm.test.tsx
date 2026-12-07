@@ -19,7 +19,9 @@ test("needs a description and a contact or a deal (R2.10)", async () => {
 test("occurred at defaults to now and the page's record is filled in (R4.5)", async () => {
   const user = userEvent.setup();
   const onSubmit = vi.fn().mockResolvedValue({});
-  render(<ActivityForm contactId={1} contacts={contacts} deals={deals} now={NOW} onSubmit={onSubmit} onCancel={() => {}} />);
+  render(
+    <ActivityForm contactId={1} contacts={contacts} deals={deals} now={NOW} onSubmit={onSubmit} onCancel={() => {}} />,
+  );
   expect(screen.getByLabelText("When it happened")).toHaveValue("2026-12-07T14:05");
   expect(screen.getByLabelText("Contact")).toHaveValue("1");
   expect(screen.getByLabelText("Deal")).toHaveValue("");
@@ -40,6 +42,8 @@ test("occurred at defaults to now and the page's record is filled in (R4.5)", as
 });
 
 test("a deal page fills in its deal", () => {
-  render(<ActivityForm dealId={2} contacts={contacts} deals={deals} now={NOW} onSubmit={vi.fn()} onCancel={() => {}} />);
+  render(
+    <ActivityForm dealId={2} contacts={contacts} deals={deals} now={NOW} onSubmit={vi.fn()} onCancel={() => {}} />,
+  );
   expect(screen.getByLabelText("Deal")).toHaveValue("2");
 });

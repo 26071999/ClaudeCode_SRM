@@ -24,7 +24,17 @@ import pytest
         ("/api/activities", {"type": "call", "description": "x", "occurred_at": "2026-06-15T09:00:00"}, "contact_id"),
         ("/api/activities", {"type": "call", "contact_id": 1, "occurred_at": "2026-06-15T09:00:00"}, "description"),
         ("/api/activities", {"type": "call", "contact_id": 1, "description": "x"}, "occurred_at"),
-        ("/api/activities", {"type": "call", "contact_id": 1, "description": "x", "occurred_at": "2026-06-15T09:00:00", "follow_up_date": "x"}, "follow_up_date"),
+        (
+            "/api/activities",
+            {
+                "type": "call",
+                "contact_id": 1,
+                "description": "x",
+                "occurred_at": "2026-06-15T09:00:00",
+                "follow_up_date": "x",
+            },
+            "follow_up_date",
+        ),
     ],
 )
 def test_bad_field_is_named(client, path, body, field):

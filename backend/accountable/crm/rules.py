@@ -39,7 +39,7 @@ def expected_revenue_cents(value_cents: int, probability: int) -> int:
     return (value_cents * probability + 50) // 100
 
 
-def dollars_to_cents(value: float | int | Decimal | str) -> int:
+def dollars_to_cents(value: float | Decimal | str) -> int:
     """Uses the number's shortest text form, so 0.1 + 0.2 still becomes 30 cents."""
     amount = value if isinstance(value, Decimal) else Decimal(repr(value) if isinstance(value, float) else str(value))
     return int((amount * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))

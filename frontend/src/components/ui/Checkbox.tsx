@@ -1,7 +1,15 @@
 import { Checkbox as RadixCheckbox } from "radix-ui";
 import { Check } from "lucide-react";
 
-export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
   return (
     <RadixCheckbox.Root
       checked={checked}
