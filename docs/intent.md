@@ -39,21 +39,21 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### Look and feel
 
-The look follows Accountable's brand below, which takes priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
-
-**Brand: indigo and coral.** Energetic, modern and upbeat, but still professional.
+The look follows Accountable's brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen. `docs/spec.md` ("Look and feel") holds the full token list.
 
 | Role | Value |
 |---|---|
-| Primary | Indigo `#4338CA` (navigation, primary buttons, links, main chart series) |
-| Accent | Coral `#F97362` (highlights, calls to action, second chart series) |
-| Page background | Cool white `#F8FAFC` |
-| Cards and panels | White `#FFFFFF`, 14px corner radius, soft shadow |
-| Status colours | Success `#16A34A`, warning `#F59E0B`, danger `#DC2626` (late deals, overdue follow-ups) |
-| Fonts | Plus Jakarta Sans for headings, Inter for body text and numbers; both bundled with the app so it works offline |
-| Tone of words | Friendly and plain: short labels, no jargon |
+| Primary | Sea Green `#06D6A0`, Midnight text (primary buttons, active navigation, main chart series) |
+| Secondary and tertiary | Marigold `#FFC145` and Coral `#F78C6B`, Midnight text (second and third series, highlights) |
+| Information | Cerulean `#118AB2`, white text |
+| Highlight or alert | Raspberry `#EF476F`, white text (late deals, overdue follow-ups) |
+| Ink | Midnight `#073B4C` on light backgrounds, Sea Mist `#CDD8DB` on dark ones |
+| Page background | `#F0F4F5` |
+| Cards and panels | White `#FFFFFF`, 14px corner radius, soft shadow, no outline |
+| Fonts | Instrument Sans for headings and body, Instrument Serif for a tagline, JetBrains Mono for numbers; all bundled with the app so it works offline |
+| Tone of words | Plain business English: short labels, no jargon, no exclamation marks; money always shown with its currency |
 
-Cards are separated by shadow and spacing rather than thin outline borders. Gradients are used sparingly, if at all.
+Cards are separated by shadow and spacing rather than thin outline borders or a border on one edge. Gradients are used sparingly, if at all.
 
 ## Affected users and systems
 

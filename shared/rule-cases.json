@@ -1,0 +1,23 @@
+{
+  "today": "2026-06-15",
+  "late": [
+    { "stage": "new", "close_date": "2026-06-14", "late": true },
+    { "stage": "qualified", "close_date": "2026-01-01", "late": true },
+    { "stage": "proposal", "close_date": "2026-06-15", "late": false },
+    { "stage": "negotiation", "close_date": "2026-06-16", "late": false },
+    { "stage": "negotiation", "close_date": "2026-05-31", "late": true },
+    { "stage": "won", "close_date": "2026-06-01", "late": false },
+    { "stage": "lost", "close_date": "2026-06-01", "late": false },
+    { "stage": "new", "close_date": null, "late": false }
+  ],
+  "expected": [
+    { "value_cents": 4820000, "probability": 60, "expected_cents": 2892000 },
+    { "value_cents": 1000000, "probability": 0, "expected_cents": 0 },
+    { "value_cents": 1234567, "probability": 100, "expected_cents": 1234567 },
+    { "value_cents": 1234567, "probability": 33, "expected_cents": 407407 },
+    { "value_cents": 150, "probability": 50, "expected_cents": 75 },
+    { "value_cents": 1, "probability": 50, "expected_cents": 1 },
+    { "value_cents": 3, "probability": 50, "expected_cents": 2 },
+    { "value_cents": 0, "probability": 80, "expected_cents": 0 }
+  ]
+}
