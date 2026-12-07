@@ -27,7 +27,7 @@ export function Field({
         {label}
       </label>
       {children({ id, "aria-invalid": !!error, "aria-describedby": error ? errId : undefined })}
-      <span id={errId} role={error ? "alert" : undefined} className="min-h-4 text-xs leading-4 font-medium text-raspberry-ink">
+      <span id={errId} role={error ? "alert" : undefined} className={cn("min-h-4 text-xs leading-4", error ? "font-medium text-raspberry-ink" : "text-slate")}>
         {error ?? hint ?? ""}
       </span>
     </div>

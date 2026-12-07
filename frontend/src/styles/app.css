@@ -42,9 +42,13 @@
 }
 
 @layer base {
+  /* Body text is 14px, but html stays at the browser's 16px: Tailwind's text and spacing
+     classes are in rem (relative to html), so a 14px html would shrink them all to 87.5%. */
   html,
   body {
     background: var(--color-page);
+  }
+  body {
     color: var(--color-midnight);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -74,6 +78,10 @@
   font-family: var(--font-mono);
   font-size: 11px;
   fill: var(--color-slate);
+}
+/* Month names on the x axis are words, so they use the body font (as in mockup D). */
+.recharts-xAxis-tick-labels .recharts-text {
+  font-family: var(--font-sans);
 }
 
 @theme {
