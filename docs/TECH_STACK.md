@@ -9,6 +9,8 @@ Prefer popular, well-supported libraries to custom code, such as for the data ta
 
 For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
 
+Code is grouped by business area, so the CRM and later ERP areas stay apart: `backend/accountable/crm/` beside a small shared core (settings, database, clock), and `frontend/src/features/` beside shared `components/ui/` and `lib/`. Frontend API types are generated from the backend's OpenAPI schema (`openapi-typescript` and `openapi-fetch`), not written by hand. Database access stays portable (no SQLite-only SQL), so the later move to Supabase Postgres is a settings change plus migrations.
+
 Styling uses Tailwind CSS v4, added through the `@tailwindcss/vite` plugin (no `tailwind.config.js`, no PostCSS setup). The brand colours, fonts, panel radius and shadow are Tailwind theme variables in one `@theme` block in `frontend/src/styles/app.css`. Components use only these theme classes, never raw hex values or Tailwind's default colours. No other CSS framework and no CSS Modules.
 
 Fonts come from `@fontsource` npm packages (Instrument Sans, Instrument Serif, JetBrains Mono, as set by the brand skill), so the app makes no Google Fonts call and works offline.

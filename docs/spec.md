@@ -207,31 +207,50 @@ For a .NET reader: FastAPI is like ASP.NET Core minimal APIs, and Pydantic model
 
 ```
 package.json            npm scripts, workspaces: ["frontend"]
-pyproject.toml, uv.lock backend Python project (uv)
+pyproject.toml, uv.lock backend Python project (uv); `accountable` is an installable package
+shared/
+  rule-cases.json       late / expected-revenue cases read by both pytest and Vitest
 backend/
   accountable/
-    main.py             FastAPI app, routers, CORS off (same origin via proxy)
-    db.py               engine, metadata, tables, get_connection()
-    schemas.py          Pydantic request/response models
-    rules.py            stage probabilities, late check, expected revenue
-    services/           organizations.py, contacts.py, deals.py, activities.py, dashboard.py
-    routers/            one per resource
-    seed.py             sample data generator; `python -m accountable.seed`
-  tests/                pytest
+    main.py             create_app(): builds the FastAPI app and includes each area's routers; `app = create_app()`
+    settings.py         reads environment variables once (database path, later the Supabase URL)
+    db.py               engine from settings, shared metadata, get_connection(); SQLite PRAGMA only when SQLite
+    clock.py            today() and now(), the one source of "today"
+    seed.py             `python -m accountable.seed`: recreates the tables and loads each area's sample data
+    export_openapi.py   writes the OpenAPI schema to a file, for the frontend's generated types
+    crm/                the CRM business area (future areas, such as invoicing, sit beside it)
+      tables.py         organizations, contacts, deals, activities, stage_events
+      rules.py          stage probabilities, late check, expected revenue
+      schemas.py        Pydantic request/response models
+      services/         organizations.py, contacts.py, deals.py, activities.py, timeline.py, dashboard.py
+      routers/          one per resource
+      sample_data.py    sample data generator, dates relative to today
+  tests/                pytest, mirroring the package (tests/crm/...)
   data/                 accountable.db (git-ignored)
 frontend/
+  openapi.json          exported backend schema (committed)
   src/
-    api/                typed fetch client + TanStack Query hooks
-    components/         DataTable, Drawer, ConfirmDialog, Pill, Money, Timeline, ...
-    pages/              Dashboard, Pipeline, Deals, DealPage, Contacts, ContactPage, Organizations, OrganizationPage
-    lib/                money/date formatting, stage colours
+    app/                App.tsx, routes, layout (Rail, TopBar), query client
+    components/ui/      generic brand-styled parts: Button, Panel, Pill, Drawer, ConfirmDialog, DataTable, Field, Money
+    lib/                cn(), money/date formatting, api.ts (typed client), api-types.ts (generated)
+    features/
+      organizations/    pages, form, query hooks
+      contacts/         pages, form, query hooks
+      deals/            pages, form, query hooks, rules.ts, stages.ts
+      activities/       ActivityForm, Timeline, query hooks
+      pipeline/         Board, Column, DealCard, board.ts
+      dashboard/        page and its panels
     styles/             app.css (Tailwind import, @theme brand tokens, base styles)
 e2e/                    Playwright tests + playwright.config.ts
 ```
 
+- **Grouped by business area, layers inside.** Accountable will grow from a CRM into a Business OS with ERP, so code is grouped by area first (`crm/` in the backend, `features/` in the frontend), with tables, rules, schemas, services and routers inside each area. For a .NET reader: each area is like its own namespace in a modular monolith (`Accountable.Crm`), instead of one project with shared `Controllers/`, `Services/` and `Models/` folders. A new area is a new folder plus one line in `create_app()`.
+- **Dependency direction.** Areas use the shared core (`settings`, `db`, `clock`); the core never imports an area. In the frontend, `components/ui/` and `lib/` never import from `features/`.
+- **No extra layers.** No repository interfaces, generic base services, dependency-injection containers or API versioning for now. Services are plain functions that take a connection.
+
 ### Backend
 
-- **Database:** SQLite through SQLAlchemy Core (`Table` objects, `select()`/`insert()`/`update()`/`delete()`, with no raw SQL). Foreign keys are switched on with `PRAGMA foreign_keys=ON` in a SQLAlchemy `connect` event. This connection setting is the one SQL string allowed, because SQLite has no other way to turn foreign keys on. All data reads and writes use Core. The path comes from `ACCOUNTABLE_DB_PATH`, defaulting to `backend/data/accountable.db`.
+- **Database:** SQLite through SQLAlchemy Core (`Table` objects, `select()`/`insert()`/`update()`/`delete()`, with no raw SQL). Foreign keys are switched on with `PRAGMA foreign_keys=ON` in a SQLAlchemy `connect` event. This connection setting is the one SQL string allowed, because SQLite has no other way to turn foreign keys on. All data reads and writes use Core. The path comes from `ACCOUNTABLE_DB_PATH`, defaulting to `backend/data/accountable.db`, and is read only in `settings.py`, which turns it into a database URL. Moving to Supabase (Postgres) later is then a settings change, so queries must stay portable: no SQLite-only SQL functions (for example, the dashboard groups by month in Python, not with SQLite's `strftime`).
 - **Tables:**
   - `organizations(id, name, website, industry, notes, created_at, updated_at)`
   - `contacts(id, name, email, phone, job_title, organization_id → organizations ON DELETE SET NULL, status, created_at, updated_at)`
@@ -260,7 +279,9 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | `GET /dashboard` | Tiles, 12-month series, pipeline by stage, funnel, revenue won by industry (top four plus Other), follow-ups, recent activity. |
 
 - Lists are small (tens to hundreds of rows), so list endpoints return every row. Search and sort happen in the browser table.
-- Every deal in a response carries the computed `expected_revenue` and `is_late`, so the frontend never works these out on its own for display. The board's optimistic totals use the same `rules` in `frontend/src/lib/rules.ts`, which is unit-tested to match the backend.
+- Every deal in a response carries the computed `expected_revenue` and `is_late`, so the frontend never works these out on its own for display. The board's optimistic totals use the same rules in `frontend/src/features/deals/rules.ts`, which is tested against the same cases as the backend (`shared/rule-cases.json`).
+- **Frontend types come from the backend.** `npm run gen:types` exports FastAPI's OpenAPI schema to `frontend/openapi.json` and turns it into TypeScript types with `openapi-typescript`. The frontend calls the API through `openapi-fetch`, so a request or response that doesn't match the backend fails the type check. For a .NET reader: like generating a typed C# client from Swagger with NSwag. A pytest test fails if `frontend/openapi.json` is out of date.
+- **Migrations later.** `metadata.create_all()` is enough while the only data is local and reseedable. Alembic is added before real data moves to Supabase.
 
 ### Frontend
 
@@ -277,6 +298,7 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | Icons | Lucide |
 | Dates | date-fns |
 | Styling | Tailwind CSS v4 (`tailwindcss`, `@tailwindcss/vite`) |
+| API types and typed fetch | `openapi-typescript` (generates types), `openapi-fetch` (typed client) |
 | Joining conditional classes | `clsx` + `tailwind-merge` (one `cn()` helper in `lib/`) |
 | Fonts | `@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` |
 
@@ -296,11 +318,12 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 |---|---|
 | `npm run dev` | `predev`: `uv sync`. Then `concurrently` runs `uv run uvicorn accountable.main:app --port 8000 --reload` and `npm run dev -w frontend`. |
 | `npm run seed` | `uv run python -m accountable.seed --reset` |
+| `npm run gen:types` | `uv run python -m accountable.export_openapi frontend/openapi.json`, then `openapi-typescript` writes `frontend/src/lib/api-types.ts`. Run after any API change. |
 | `npm test` | `vitest run` (frontend), then `uv run pytest`, then `playwright test` |
 
 ### Tests
 
-- **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, dashboard figures against a small known data set (12-month buckets, funnel, overdue, industry grouping with top four plus Other and its total equal to the 12-month revenue), validation errors. Each test gets a fresh temporary database.
+- **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, dashboard figures against a small known data set (12-month buckets, funnel, overdue, industry grouping with top four plus Other and its total equal to the 12-month revenue), validation errors, and the committed `frontend/openapi.json` matching the app. Each test gets a fresh temporary database and an app from `create_app()`.
 - **Frontend (Vitest):** money and date formatting, late and expected-revenue rules, column totals after a simulated move, table search and sort helpers.
 - **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** `webServer` starts the backend on port 8001 with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend on port 5174 proxying to it (concern 15). Covers the success criteria in `intent.md`: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; every rail item opens its page; dashboard tiles and stage-bar parts open the board at the right column; the industry pie shows and its centre changes on hover; no console errors on any page.
 - Passing tests isn't the finish line. Criterion 8 in `intent.md` also needs a hands-on run-through in a real browser, checking each screen by eye.
