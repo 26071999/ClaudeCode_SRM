@@ -111,3 +111,22 @@ test("a failed save rolls the board back and says so", async ({ page, allowError
   await expect(page.getByTestId("open-expected")).toHaveText(before!);
   expect(await cardNames(page, "new")).toEqual(newBefore);
 });
+
+test("letting go of a card outside the board puts it back", async ({ page }) => {
+  await page.goto("/pipeline");
+  const name = (await cardNames(page, "new"))[0];
+  const newBefore = await cardNames(page, "new");
+  const deal = (await api<any[]>(page, "/api/deals")).find((d) => d.name === name);
+
+  // Over another column first, so the card has moved there mid-drag, then up onto the summary panel.
+  await drag(page, card(page, name), columnCards(page, "qualified").first());
+  const summary = (await page.getByTestId("open-expected").boundingBox())!;
+  await page.mouse.move(summary.x + 5, summary.y + 5, { steps: 10 });
+  await drop(page);
+
+  expect(await cardNames(page, "new")).toEqual(newBefore);
+  await expect(page.getByText(/moved to/)).toHaveCount(0);
+  const after = (await api<any[]>(page, "/api/deals")).find((d) => d.id === deal.id);
+  expect(after.stage).toBe("new");
+  expect(after.probability).toBe(deal.probability);
+});

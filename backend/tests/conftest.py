@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from accountable import clock, db, settings
 from accountable.main import create_app
 
+LOCAL = "http://127.0.0.1"  # the API answers only to local host names
 FIXED_NOW = datetime(2026, 6, 15, 10, 0, 0)
 
 
@@ -29,7 +30,7 @@ def engine(tmp_path):
 @pytest.fixture
 def client(engine):
     app = create_app(engine=engine, seed_if_empty=False)
-    with TestClient(app) as c:
+    with TestClient(app, base_url=LOCAL) as c:
         yield c
 
 

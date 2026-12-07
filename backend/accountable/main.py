@@ -3,10 +3,11 @@
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel
 from sqlalchemy import Engine
 
-from accountable import db, errors
+from accountable import db, errors, settings
 from accountable.crm.routers import routers as crm_routers
 
 
@@ -32,6 +33,8 @@ def create_app(engine: Engine | None = None, seed_if_empty: bool = True) -> Fast
         lifespan=lifespan,
         generate_unique_id_function=lambda route: route.name,
     )
+    # Answer only to local host names (like ASP.NET Core's AllowedHosts), so DNS rebinding can't reach the data.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts())
     errors.register(app)
     app.state.engine = engine
     app.dependency_overrides[db.get_connection] = db.connection_dependency(engine)

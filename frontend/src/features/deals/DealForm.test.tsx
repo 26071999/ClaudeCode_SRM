@@ -16,6 +16,11 @@ test("the Zod rules match the server's (R2.10)", () => {
   expect(fails({ value: "" })).toEqual(["value"]);
   expect(fails({ value: "-1" })).toEqual(["value"]);
   expect(fails({ value: "0" })).toEqual([]);
+  expect(fails({ value: "10.55" })).toEqual([]);
+  expect(fails({ value: "10.50" })).toEqual([]);
+  expect(fails({ value: "0.1" })).toEqual([]);
+  expect(fails({ value: "10.555" })).toEqual(["value"]);
+  expect(fails({ value: "0.00001" })).toEqual(["value"]);
   expect(fails({ probability: "101" })).toEqual(["probability"]);
   expect(fails({ probability: "50.5" })).toEqual(["probability"]);
   expect(fails({ probability: "100" })).toEqual([]);

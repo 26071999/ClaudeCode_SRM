@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator
 
 from accountable.crm.rules import ActivityType, ContactStatus, Stage
 
@@ -26,7 +26,15 @@ OptionalEmail = Annotated[
     Annotated[str, StringConstraints(strip_whitespace=True, max_length=300, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")] | None,
     BeforeValidator(_blank_to_none),
 ]
-Money = Annotated[float, Field(ge=0, le=1_000_000_000)]
+def _whole_cents(v: float) -> float:
+    """Money is whole cents (R2), so 10.55 is fine and 10.555 is refused rather than rounded quietly.
+    Float noise is allowed: 0.1 + 0.2 (0.30000000000000004) still counts as 30 cents."""
+    if abs(v * 100 - round(v * 100)) > 1e-6:
+        raise ValueError("Use whole cents (at most 2 decimal places)")
+    return v
+
+
+Money = Annotated[float, Field(ge=0, le=1_000_000_000), AfterValidator(_whole_cents)]
 Probability = Annotated[int, Field(ge=0, le=100)]
 
 

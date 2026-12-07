@@ -32,16 +32,29 @@ export function findStage(cols: Columns, dealId: number): Stage | undefined {
   return STAGE_KEYS.find((s) => cols[s].some((d) => d.id === dealId));
 }
 
-/** Move a card to `index` in `stage`. Returns new columns; the old ones are left as they were, for rollback. */
-export function moveCard(cols: Columns, dealId: number, stage: Stage, index: number, today: string): Columns {
+/**
+ * Move a card to `index` in `stage`. Returns new columns; the old ones are left as they were, for rollback.
+ * `original` is the deal as it was when the drag began. The stage rules are applied to it, not to the card's
+ * mid-drag copy, so a card dragged out and back into its own column keeps its own probability and close date.
+ */
+export function moveCard(cols: Columns, dealId: number, stage: Stage, index: number, today: string, original?: Deal): Columns {
   const from = findStage(cols, dealId);
   if (!from) return cols;
   const deal = cols[from].find((d) => d.id === dealId)!;
+  const base = original ? { ...original, position: deal.position } : deal;
   const next: Columns = { ...cols, [from]: cols[from].filter((d) => d.id !== dealId) };
   const target = [...next[stage]];
-  target.splice(Math.max(0, Math.min(index, target.length)), 0, applyStage(deal, stage, today));
+  target.splice(Math.max(0, Math.min(index, target.length)), 0, applyStage(base, stage, today));
   next[stage] = target;
   return renumber(next, [from, stage]);
+}
+
+/**
+ * Undo one failed move: put `original` (the deal as it was when its drag began) back at `index` in its old column.
+ * Only that card changes, so another move made meanwhile stays on the board.
+ */
+export function putBack(cols: Columns, original: Deal, index: number, today: string): Columns {
+  return moveCard(cols, original.id, original.stage, index, today, original);
 }
 
 function renumber(cols: Columns, stages: Stage[]): Columns {

@@ -1,6 +1,6 @@
 import type { Deal } from "../deals/hooks";
 import type { Stage } from "../deals/stages";
-import { applyStage, columnTotals, moveCard, openTotals, stageShares, toColumns } from "./board";
+import { applyStage, columnTotals, moveCard, openTotals, putBack, stageShares, toColumns } from "./board";
 
 const TODAY = "2026-12-07";
 let nextId = 1;
@@ -85,4 +85,36 @@ test("rollback restores the exact old state", () => {
 test("stage shares add up to 100", () => {
   const total = stageShares(board()).reduce((t, s) => t + s.share_pct, 0);
   expect(total).toBeCloseTo(100);
+});
+
+test("a card dragged out and back into its own column keeps its own probability and close date", () => {
+  const cols = board();
+  const original = cols.proposal.find((d) => d.id === 4)!; // 70% by hand, closes 2027-01-15
+  const overWon = moveCard(cols, 4, "won", 0, TODAY, original);
+  expect(overWon.won[0].probability).toBe(100);
+  expect(overWon.won[0].close_date).toBe(TODAY);
+  const back = moveCard(overWon, 4, "proposal", 0, TODAY, original);
+  const d = back.proposal[0];
+  expect(d.id).toBe(4);
+  expect(d.probability).toBe(70);
+  expect(d.close_date).toBe("2027-01-15");
+  expect(d.expected_revenue).toBe(5600);
+  expect(back.proposal.map((x) => x.position)).toEqual([0, 1]);
+});
+
+test("putting back one failed move leaves the other card where it is", () => {
+  const cols = board();
+  const a = cols.new[0]; // id 1, index 0 in New
+  const b = cols.proposal[1]; // id 4, 70% by hand, index 1 in Proposal
+  const afterA = moveCard(cols, a.id, "qualified", 0, TODAY);
+  const afterB = moveCard(afterA, b.id, "negotiation", 0, TODAY); // B's drag began with A already moved
+
+  const aFailed = putBack(afterB, a, 0, TODAY);
+  expect(aFailed.new.map((d) => d.id)).toEqual([1, 2]);
+  expect(aFailed.qualified).toEqual([]);
+  expect(aFailed.negotiation.map((d) => d.id)).toEqual([4]); // B still shows its move
+
+  const bothFailed = putBack(aFailed, b, 1, TODAY);
+  expect(bothFailed).toEqual(cols); // both failed: the board is exactly as it was
+  expect(bothFailed.proposal[1].probability).toBe(70);
 });

@@ -1,6 +1,5 @@
 import {
   type Announcements,
-  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
@@ -9,8 +8,6 @@ import {
   type KeyboardCoordinateGetter,
   KeyboardSensor,
   PointerSensor,
-  closestCorners,
-  pointerWithin,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -24,7 +21,8 @@ import { todayISO } from "../../lib/format";
 import { useAddDeal } from "../deals/AddDealDrawer";
 import { type Deal, moveDeal, useDeals } from "../deals/hooks";
 import { STAGE_KEYS, STAGES, type Stage, stageLabel } from "../deals/stages";
-import { type Columns, findStage, moveCard, toColumns } from "./board";
+import { type Columns, findStage, moveCard, putBack, toColumns } from "./board";
+import { makeCollision } from "./collision";
 import { BoardSummary } from "./BoardSummary";
 import { Column } from "./Column";
 import { DragCard } from "./DealCard";
@@ -32,15 +30,11 @@ import { DragCard } from "./DealCard";
 const dealIdOf = (id: string | number) => Number(String(id).replace("deal-", ""));
 const isColumn = (id: string | number) => String(id).startsWith("col-");
 
-// Prefer what's under the pointer; fall back to the nearest corners (keyboard, or gaps between cards).
-const collision: CollisionDetection = (args) => {
-  const hits = pointerWithin(args);
-  return hits.length ? hits : closestCorners(args);
-};
-
 export function PipelinePage() {
   const deals = useDeals();
   const qc = useQueryClient();
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [collision] = useState(() => makeCollision(() => boardRef.current?.getBoundingClientRect()));
   const navigate = useNavigate();
   const location = useLocation();
   const addDeal = useAddDeal();
@@ -50,7 +44,7 @@ export function PipelinePage() {
   const [highlight, setHighlight] = useState<Stage | null>(null);
   const [flashId, setFlashId] = useState<number | undefined>();
   const columnsRef = useRef<Columns | null>(null);
-  const start = useRef<{ snapshot: Columns; stage: Stage; index: number } | null>(null);
+  const start = useRef<{ snapshot: Columns; stage: Stage; index: number; deal: Deal } | null>(null);
   const pending = useRef(0);
   columnsRef.current = columns;
 
@@ -116,8 +110,9 @@ export function PipelinePage() {
     const cols = columnsRef.current!;
     const id = dealIdOf(a.id);
     const stage = findStage(cols, id)!;
-    start.current = { snapshot: cols, stage, index: cols[stage].findIndex((d) => d.id === id) };
-    setActive(cols[stage].find((d) => d.id === id)!);
+    const deal = cols[stage].find((d) => d.id === id)!;
+    start.current = { snapshot: cols, stage, index: cols[stage].findIndex((d) => d.id === id), deal };
+    setActive(deal);
   }
 
   // Moving over another column puts the card there straight away, so the totals follow the card.
@@ -126,10 +121,11 @@ export function PipelinePage() {
     const from = stageOf(a.id);
     const to = stageOf(over.id);
     if (!from || !to || from === to) return;
+    const original = start.current?.deal;
     setColumns((cols) => {
       if (!cols) return cols;
       const overIndex = isColumn(over.id) ? cols[to].length : cols[to].findIndex((d) => d.id === dealIdOf(over.id));
-      return moveCard(cols, dealIdOf(a.id), to, overIndex < 0 ? cols[to].length : overIndex, todayISO());
+      return moveCard(cols, dealIdOf(a.id), to, overIndex < 0 ? cols[to].length : overIndex, todayISO(), original);
     });
   }
 
@@ -137,12 +133,18 @@ export function PipelinePage() {
     const began = start.current;
     setActive(null);
     if (!began) return;
+    // Let go outside the board: put the card back, the same as Escape.
+    if (!over) {
+      start.current = null;
+      setColumns(began.snapshot);
+      return;
+    }
     const id = dealIdOf(a.id);
     let cols = columnsRef.current!;
     const stage = findStage(cols, id)!;
 
     // Reordering inside the column the card is now in.
-    if (over && !isColumn(over.id) && stageOf(over.id) === stage) {
+    if (!isColumn(over.id) && stageOf(over.id) === stage) {
       const overIndex = cols[stage].findIndex((d) => d.id === dealIdOf(over.id));
       const fromIndex = cols[stage].findIndex((d) => d.id === id);
       if (overIndex >= 0 && overIndex !== fromIndex) cols = moveCard(cols, id, stage, overIndex, todayISO());
@@ -163,7 +165,8 @@ export function PipelinePage() {
         toast.success(`${saved.name} moved to ${stageLabel(saved.stage)}. Probability is now ${saved.probability}%.`);
       }
     } catch (err) {
-      setColumns(began.snapshot); // roll back to exactly what was there before
+      // Undo only this card. Putting back the whole snapshot would also undo, or bring back, another move made meanwhile.
+      setColumns((now) => (now ? putBack(now, began.deal, began.index, todayISO()) : began.snapshot));
       toast.error(`Couldn't move the deal, so it's back where it was. ${err instanceof Error ? err.message : ""}`.trim());
     } finally {
       pending.current -= 1;
@@ -186,7 +189,7 @@ export function PipelinePage() {
   const announcements: Announcements = {
     onDragStart: ({ active: a }) => `Picked up ${nameOf(a.id)}.`,
     onDragOver: ({ active: a, over }) => (over ? `${nameOf(a.id)} is over ${stageLabel(stageOf(over.id)!)}.` : undefined),
-    onDragEnd: ({ active: a, over }) => (over ? `${nameOf(a.id)} dropped in ${stageLabel(stageOf(a.id)!)}.` : `${nameOf(a.id)} dropped.`),
+    onDragEnd: ({ active: a, over }) => (over ? `${nameOf(a.id)} dropped in ${stageLabel(stageOf(a.id)!)}.` : `${nameOf(a.id)} dropped outside the board, so it's back where it was.`),
     onDragCancel: ({ active: a }) => `Move cancelled. ${nameOf(a.id)} is back where it was.`,
   };
 
@@ -213,7 +216,7 @@ export function PipelinePage() {
           },
         }}
       >
-        <div className="grid grid-cols-[repeat(6,minmax(190px,1fr))] items-start gap-4 overflow-x-auto pb-2" data-testid="board">
+        <div ref={boardRef} className="grid grid-cols-[repeat(6,minmax(190px,1fr))] items-start gap-4 overflow-x-auto pb-2" data-testid="board">
           {STAGES.map((s) => (
             <Column
               key={s.key}

@@ -9,6 +9,7 @@ from accountable import clock, db, seed, settings
 from accountable.crm import rules
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_events
 from accountable.main import create_app
+from tests.conftest import LOCAL
 
 
 def _count(engine, table) -> int:
@@ -92,11 +93,11 @@ def test_reset_wipes_and_reloads(engine):
 
 def test_startup_seeds_only_an_empty_database(tmp_path):
     engine = db.make_engine(settings.database_url(tmp_path / "fresh.db"))
-    with TestClient(create_app(engine=engine)) as client:
+    with TestClient(create_app(engine=engine), base_url=LOCAL) as client:
         assert len(client.get("/api/organizations").json()) == 12
         org_id = client.get("/api/organizations").json()[0]["id"]
         assert client.delete(f"/api/organizations/{org_id}").status_code == 204
-    with TestClient(create_app(engine=engine)) as client:
+    with TestClient(create_app(engine=engine), base_url=LOCAL) as client:
         assert len(client.get("/api/organizations").json()) == 11  # not seeded again
     engine.dispose()
 
@@ -104,11 +105,11 @@ def test_startup_seeds_only_an_empty_database(tmp_path):
 def test_changes_survive_a_new_engine_on_the_same_file(tmp_path):
     path = tmp_path / "keep.db"
     first = db.make_engine(settings.database_url(path))
-    with TestClient(create_app(engine=first)) as client:
+    with TestClient(create_app(engine=first), base_url=LOCAL) as client:
         client.post("/api/organizations", json={"name": "Kept Ltd"})
     first.dispose()
     second = db.make_engine(settings.database_url(path))
-    with TestClient(create_app(engine=second)) as client:
+    with TestClient(create_app(engine=second), base_url=LOCAL) as client:
         assert "Kept Ltd" in [o["name"] for o in client.get("/api/organizations").json()]
     second.dispose()
 

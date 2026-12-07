@@ -48,7 +48,10 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
                       onChange={(done) =>
                         setDone.mutate(
                           { id: item.id, done },
-                          { onSuccess: () => toast.success(done ? "Follow-up marked done" : "Follow-up open again") },
+                          {
+                            onSuccess: () => toast.success(done ? "Follow-up marked done" : "Follow-up open again"),
+                            onError: (err) => toast.error(err instanceof Error ? err.message : "Couldn't save the follow-up"),
+                          },
                         )
                       }
                     />
@@ -88,7 +91,12 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
         }
         confirmLabel="Delete activity"
         onConfirm={async () => {
-          await remove.mutateAsync(deleting!.id);
+          try {
+            await remove.mutateAsync(deleting!.id);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Couldn't delete it");
+            throw err; // keeps the box open so the user can try again
+          }
           toast.success("Activity deleted");
         }}
       />

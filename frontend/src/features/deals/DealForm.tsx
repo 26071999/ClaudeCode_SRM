@@ -9,6 +9,9 @@ import type { Deal, DealCreate } from "./hooks";
 import { defaultProbability } from "./rules";
 import { CLOSED_STAGES, STAGES, type Stage } from "./stages";
 
+/** At most 2 decimal places, allowing float noise: the same whole-cents check as the server. */
+export const hasWholeCents = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) <= 1e-6;
+
 // The same rules as the server's DealIn (R2.10).
 export const dealSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200, "Keep the name under 200 characters"),
@@ -21,7 +24,8 @@ export const dealSchema = z.object({
     .min(1, "Value is required")
     .refine((v) => v === "" || Number.isFinite(Number(v)), "Enter an amount in dollars")
     .refine((v) => !Number.isFinite(Number(v)) || Number(v) >= 0, "Value can't be below $0")
-    .refine((v) => !Number.isFinite(Number(v)) || Number(v) <= 1_000_000_000, "Value is too large"),
+    .refine((v) => !Number.isFinite(Number(v)) || Number(v) <= 1_000_000_000, "Value is too large")
+    .refine((v) => !Number.isFinite(Number(v)) || hasWholeCents(Number(v)), "Use whole cents (at most 2 decimal places)"),
   probability: z
     .string()
     .trim()

@@ -17,6 +17,7 @@ import pytest
         ("/api/deals", {"name": "x", "value": 1}, "stage"),
         ("/api/deals", {"name": "x", "stage": "new"}, "value"),
         ("/api/deals", {"name": "x", "stage": "new", "value": "lots"}, "value"),
+        ("/api/deals", {"name": "x", "stage": "new", "value": 10.555}, "value"),
         ("/api/deals", {"name": "x", "stage": "new", "value": 1, "probability": 150}, "probability"),
         ("/api/deals", {"name": "x", "stage": "new", "value": 1, "probability": 50.5}, "probability"),
         ("/api/deals", {"name": "x", "stage": "new", "value": 1, "close_date": "soon"}, "close_date"),
@@ -36,3 +37,10 @@ def test_bad_field_is_named(client, path, body, field):
 def test_blank_optional_text_becomes_null(make):
     c = make.contact(email="  ", phone="")
     assert c["email"] is None and c["phone"] is None
+
+
+@pytest.mark.parametrize("value", [0, 1, 10.5, 10.55, 0.1, 1_000_000_000])
+def test_whole_cents_are_accepted(client, value):
+    res = client.post("/api/deals", json={"name": "x", "stage": "new", "value": value})
+    assert res.status_code == 201, res.text
+    assert res.json()["value"] == value

@@ -73,3 +73,29 @@ test("log, follow up, mark done, undo, edit and delete activities", async ({ pag
   await page.getByRole("alertdialog").getByRole("button", { name: /^Delete/ }).click();
   await expect(timeline(page).filter({ hasText: "Send the welcome pack" })).toHaveCount(0);
 });
+
+test("a failed delete or Done tick on a timeline says so", async ({ page, allowErrors }) => {
+  allowErrors.push(/status of 500/);
+  const { contact } = await setUp(page);
+  await page.request.post("/api/activities", {
+    data: { type: "note", contact_id: contact.id, description: "Book the site visit", occurred_at: `${isoDate(0)}T09:00`, follow_up_date: isoDate(2) },
+  });
+  await page.goto(`/contacts/${contact.id}`);
+  await page.route("**/api/activities/*", (r) =>
+    ["DELETE", "PATCH"].includes(r.request().method())
+      ? r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: `${r.request().method()} failed` }) })
+      : r.continue(),
+  );
+  const toasts = page.locator("[data-sonner-toast]");
+
+  await page.getByRole("checkbox", { name: "Done: Book the site visit" }).click();
+  await expect(toasts.filter({ hasText: "PATCH failed" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete activity: Book the site visit" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: /^Delete/ }).click();
+  await expect(toasts.filter({ hasText: "DELETE failed" })).toBeVisible();
+  await expect(page.getByRole("alertdialog")).toBeVisible(); // still open, so the user can try again
+  await page.keyboard.press("Escape"); // the open dialog hides the page from the accessibility tree
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+  await expect(timeline(page).filter({ hasText: "Book the site visit" })).toHaveCount(1);
+});
