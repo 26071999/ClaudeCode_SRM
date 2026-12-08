@@ -1,11 +1,13 @@
 import {
   type Announcements,
   type CollisionDetection,
+  defaultDropAnimationSideEffects,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
   DragOverlay,
   type DragStartEvent,
+  type DropAnimation,
   type KeyboardCoordinateGetter,
   KeyboardSensor,
   PointerSensor,
@@ -30,6 +32,18 @@ import { DragCard } from "./DealCard";
 
 const dealIdOf = (id: string | number) => Number(String(id).replace("deal-", ""));
 const isColumn = (id: string | number) => String(id).startsWith("col-");
+
+// After a drop, the floating card glides onto the card's new place. While it does, it lets the pointer through, so
+// the card under it can be picked up again at once; otherwise a quick second grab lands on the floating card and
+// nothing happens. Hiding the original card during the glide is dnd-kit's default, kept here.
+const DROP_ANIMATION: DropAnimation = {
+  duration: 160,
+  easing: "ease-out",
+  sideEffects: defaultDropAnimationSideEffects({
+    styles: { active: { opacity: "0" } },
+    className: { dragOverlay: "pointer-events-none" },
+  }),
+};
 
 export function PipelinePage() {
   const deals = useDeals();
@@ -260,7 +274,7 @@ export function PipelinePage() {
             />
           ))}
         </div>
-        <DragOverlay dropAnimation={{ duration: 160, easing: "ease-out" }}>
+        <DragOverlay dropAnimation={DROP_ANIMATION}>
           {active ? <DragCard deal={liveActive ?? active} /> : null}
         </DragOverlay>
       </DndContext>

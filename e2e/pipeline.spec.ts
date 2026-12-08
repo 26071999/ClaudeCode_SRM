@@ -62,6 +62,30 @@ test("dragging within a column, to the top and to the bottom, survives a reload"
   expect(server).toEqual(order);
 });
 
+test("a card can be picked up again while the drop animation still runs", async ({ page }) => {
+  await page.goto("/pipeline");
+  // Run animations 20 times slower, so the floating card is surely still gliding back when the card is grabbed.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.05 });
+
+  // Drop a card on its own place: the floating card glides back over it, and nothing is saved.
+  const name = (await cardNames(page, "qualified"))[0];
+  await drag(page, card(page, name), card(page, name));
+  await drop(page);
+  await expect(page.getByTestId("drop-slot")).toBeHidden();
+  await expect(page.getByTestId("drag-card")).toBeVisible(); // still gliding
+
+  const box = (await card(page, name).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 8, box.y + 28, { steps: 2 });
+  await expect(page.getByTestId("drop-slot")).toBeVisible(); // picked up
+  await page.keyboard.press("Escape");
+  await drop(page);
+  await expect(page.getByTestId("drop-slot")).toBeHidden();
+});
+
 test("adding a deal in a column starts it at that stage", async ({ page }) => {
   await page.goto("/pipeline");
   await page.getByRole("button", { name: "Add deal to Negotiation" }).click();
