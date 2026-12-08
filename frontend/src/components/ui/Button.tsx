@@ -6,9 +6,9 @@ type Size = "md" | "sm";
 
 const variants: Record<Variant, string> = {
   primary: "bg-sea-green text-midnight hover:brightness-95",
-  quiet: "bg-page text-midnight hover:bg-sea-mist/60",
-  ghost: "bg-panel text-midnight shadow-panel hover:bg-page",
-  danger: "bg-raspberry-ink text-white hover:brightness-95",
+  quiet: "bg-page text-ink hover:bg-line/60",
+  ghost: "bg-panel text-ink shadow-panel hover:bg-page",
+  danger: "bg-danger text-white hover:brightness-95",
   link: "bg-transparent px-0 text-sea-green-ink hover:underline",
 };
 
@@ -44,7 +44,7 @@ export function IconButton({ className, ...props }: ButtonHTMLAttributes<HTMLBut
     <button
       type="button"
       className={cn(
-        "grid size-8 place-items-center rounded-lg text-slate transition hover:bg-page hover:text-midnight",
+        "grid size-8 place-items-center rounded-lg text-ink-muted transition hover:bg-page hover:text-ink",
         className,
       )}
       {...props}

@@ -26,7 +26,7 @@ export function RevenueLine({ months }: { months: Dashboard["months"] }) {
             <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
             <YAxis tickFormatter={(v: number) => moneyShort(v)} tickLine={false} axisLine={false} width={52} />
             <Tooltip
-              cursor={{ stroke: "var(--color-sea-mist)", strokeDasharray: "3 3" }}
+              cursor={{ stroke: "var(--color-line)", strokeDasharray: "3 3" }}
               content={({ active, payload }) => {
                 const p = active && payload?.[0]?.payload;
                 if (!p) return null;
@@ -60,7 +60,7 @@ export function RevenueLine({ months }: { months: Dashboard["months"] }) {
                     className="num"
                     fontSize={12}
                     fontWeight={600}
-                    fill="var(--color-midnight)"
+                    fill="var(--color-ink)"
                   >
                     {money(last.revenue_won)}
                   </text>

@@ -7,7 +7,7 @@ import { monthName } from "./words";
 
 function Legend() {
   return (
-    <div className="flex gap-4 text-xs text-slate">
+    <div className="flex gap-4 text-xs text-ink-muted">
       <span className="inline-flex items-center gap-1.5">
         <i className="size-2.5 rounded-[3px] bg-sea-green" />
         Won

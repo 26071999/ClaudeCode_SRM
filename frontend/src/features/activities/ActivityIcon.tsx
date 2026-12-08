@@ -11,10 +11,7 @@ const STYLE = {
 export function ActivityIcon({ type }: { type: keyof typeof STYLE }) {
   const { icon: Icon, tint, label } = STYLE[type];
   return (
-    <span
-      className={cn("grid size-[30px] flex-none place-items-center rounded-full text-midnight", tint)}
-      title={label}
-    >
+    <span className={cn("grid size-[30px] flex-none place-items-center rounded-full text-ink", tint)} title={label}>
       <Icon size={14} aria-label={label} />
     </span>
   );

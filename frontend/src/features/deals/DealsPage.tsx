@@ -19,7 +19,7 @@ import { StagePill } from "./StagePill";
 import { STAGE_KEYS } from "./stages";
 
 export function CloseDate({ deal }: { deal: Pick<Deal, "close_date" | "is_late"> }) {
-  if (!deal.close_date) return <span className="text-slate">-</span>;
+  if (!deal.close_date) return <span className="text-ink-muted">-</span>;
   return (
     <span className="inline-flex items-center gap-2">
       <span className={deal.is_late ? "num font-semibold text-raspberry-ink" : "num"}>{dateLong(deal.close_date)}</span>
@@ -71,7 +71,7 @@ export function DealsPage() {
         header: "Expected",
         accessorFn: (d) => d.expected_revenue,
         meta: { align: "right" },
-        cell: ({ row }) => <Money value={row.original.expected_revenue} className="text-slate" />,
+        cell: ({ row }) => <Money value={row.original.expected_revenue} className="text-ink-muted" />,
       },
       {
         id: "organization",
@@ -83,7 +83,7 @@ export function DealsPage() {
           row.original.organization_id ? (
             <StopLink to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</StopLink>
           ) : (
-            <span className="text-slate">-</span>
+            <span className="text-ink-muted">-</span>
           ),
       },
       {
@@ -96,7 +96,7 @@ export function DealsPage() {
           row.original.contact_id ? (
             <StopLink to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</StopLink>
           ) : (
-            <span className="text-slate">-</span>
+            <span className="text-ink-muted">-</span>
           ),
       },
       {

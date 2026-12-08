@@ -6,18 +6,18 @@ test("stages are in pipeline order with their labels", () => {
   expect(CLOSED_STAGES).toEqual(["won", "lost"]);
 });
 
-test("each stage maps to its brand colour (concern 3)", () => {
+test("each stage maps to its colour; Won and Lost have their own tokens so they show in dark mode (concern 3)", () => {
   expect(STAGES.map((s) => s.color)).toEqual([
     "var(--color-sea-green)",
     "var(--color-marigold)",
     "var(--color-coral)",
     "var(--color-cerulean)",
-    "var(--color-midnight)",
-    "var(--color-slate)",
+    "var(--color-stage-won)",
+    "var(--color-stage-lost)",
   ]);
-  expect(stageInfo("won").dot).toBe("bg-midnight");
-  expect(stageInfo("lost").dot).toBe("bg-slate");
-  expect(chartColors.stage.won).toBe("var(--color-midnight)");
+  expect(stageInfo("won").dot).toBe("bg-stage-won");
+  expect(stageInfo("lost").dot).toBe("bg-stage-lost");
+  expect(chartColors.stage.won).toBe("var(--color-stage-won)");
 });
 
 test("chart series follow the brand order", () => {

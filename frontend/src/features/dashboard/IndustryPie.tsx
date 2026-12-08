@@ -16,7 +16,7 @@ export function IndustryPie({ pie }: { pie: Dashboard["industries"] }) {
     <Panel>
       <PanelHeader title="Revenue won by industry" sub="Last 12 months, top four industries" />
       {pie.total === 0 ? (
-        <p className="py-16 text-center text-slate">No deals won in the last 12 months yet.</p>
+        <p className="py-16 text-center text-ink-muted">No deals won in the last 12 months yet.</p>
       ) : (
         <div className="grid grid-cols-[200px_1fr] items-center gap-5">
           <div className="relative h-[200px]" data-testid="industry-pie">
@@ -51,11 +51,11 @@ export function IndustryPie({ pie }: { pie: Dashboard["industries"] }) {
               className="pointer-events-none absolute inset-0 grid place-content-center text-center"
               data-testid="pie-centre"
             >
-              <div className="text-xs text-slate">{picked ? picked.name : "Total won"}</div>
+              <div className="text-xs text-ink-muted">{picked ? picked.name : "Total won"}</div>
               <div className="num text-[22px] leading-7 font-semibold">
                 {moneyShort(picked ? picked.value : pie.total)}
               </div>
-              <div className="text-xs text-slate">
+              <div className="text-xs text-ink-muted">
                 {picked ? `${Math.round(picked.share_pct)}% of revenue` : "last 12 months"}
               </div>
             </div>
@@ -74,7 +74,7 @@ export function IndustryPie({ pie }: { pie: Dashboard["industries"] }) {
                 <i className="size-3 rounded-[4px]" style={{ background: colorOf(s.name, i) }} />
                 <span className="truncate">{s.name}</span>
                 <span className="num font-semibold">{money(s.value)}</span>
-                <span className="num w-9 text-right text-xs text-slate">{Math.round(s.share_pct)}%</span>
+                <span className="num w-9 text-right text-xs text-ink-muted">{Math.round(s.share_pct)}%</span>
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
-import { Tooltip } from "radix-ui";
 import { BriefcaseBusiness, Building2, ChartNoAxesColumn, LayoutDashboard, Users } from "lucide-react";
 import { Link, NavLink, useMatch } from "react-router";
+import { Tip } from "../components/ui/Tip";
 import { cn } from "../lib/cn";
 
 const ITEMS = [
@@ -25,11 +25,9 @@ export function Rail() {
       >
         A
       </NavLink>
-      <Tooltip.Provider delayDuration={300}>
-        {ITEMS.map((item) => (
-          <RailItem key={item.to} {...item} />
-        ))}
-      </Tooltip.Provider>
+      {ITEMS.map((item) => (
+        <RailItem key={item.to} {...item} />
+      ))}
     </nav>
   );
 }
@@ -38,30 +36,19 @@ export function Rail() {
 function RailItem({ to, label, short, icon: Icon, end }: (typeof ITEMS)[number]) {
   const isActive = useMatch({ path: to, end }) !== null;
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <Link
-          to={to}
-          aria-label={label}
-          aria-current={isActive ? "page" : undefined}
-          className={cn(
-            "flex w-[72px] flex-col items-center gap-[5px] rounded-xl pt-2.5 pb-2 text-[11px] font-medium transition",
-            isActive ? "bg-sea-mist/12 text-white" : "hover:bg-sea-mist/8",
-          )}
-        >
-          <Icon size={20} strokeWidth={1.8} className={isActive ? "text-sea-green" : undefined} aria-hidden />
-          <span>{short}</span>
-        </Link>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content
-          side="right"
-          sideOffset={8}
-          className="z-40 rounded-lg bg-midnight px-2.5 py-1.5 text-xs font-semibold text-white shadow-toast"
-        >
-          {label}
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <Tip label={label} side="right">
+      <Link
+        to={to}
+        aria-label={label}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "flex w-[72px] flex-col items-center gap-[5px] rounded-xl pt-2.5 pb-2 text-[11px] font-medium transition",
+          isActive ? "bg-sea-mist/12 text-white" : "hover:bg-sea-mist/8",
+        )}
+      >
+        <Icon size={20} strokeWidth={1.8} className={isActive ? "text-sea-green" : undefined} aria-hidden />
+        <span>{short}</span>
+      </Link>
+    </Tip>
   );
 }

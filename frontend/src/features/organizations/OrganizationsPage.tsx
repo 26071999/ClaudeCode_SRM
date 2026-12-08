@@ -34,7 +34,7 @@ export function OrganizationsPage() {
         accessorFn: (o) => o.industry ?? undefined,
         sortUndefined: "last",
         sortingFn: "text",
-        cell: ({ row }) => row.original.industry ?? <span className="text-slate">-</span>,
+        cell: ({ row }) => row.original.industry ?? <span className="text-ink-muted">-</span>,
       },
       {
         id: "website",
@@ -42,7 +42,7 @@ export function OrganizationsPage() {
         accessorFn: (o) => o.website ?? undefined,
         sortUndefined: "last",
         sortingFn: "text",
-        cell: ({ row }) => <span className="text-slate">{row.original.website ?? "-"}</span>,
+        cell: ({ row }) => <span className="text-ink-muted">{row.original.website ?? "-"}</span>,
       },
       {
         id: "contacts",

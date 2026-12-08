@@ -60,21 +60,21 @@ export const STAGES: StageInfo[] = [
     key: "won",
     label: "Won",
     probability: 100,
-    color: "var(--color-midnight)",
-    dot: "bg-midnight",
-    tint: "bg-midnight/18",
-    bar: "bg-midnight",
-    tintBar: "bg-midnight/22",
+    color: "var(--color-stage-won)",
+    dot: "bg-stage-won",
+    tint: "bg-stage-won/18",
+    bar: "bg-stage-won",
+    tintBar: "bg-stage-won/22",
   },
   {
     key: "lost",
     label: "Lost",
     probability: 0,
-    color: "var(--color-slate)",
-    dot: "bg-slate",
-    tint: "bg-slate/18",
-    bar: "bg-slate",
-    tintBar: "bg-slate/22",
+    color: "var(--color-stage-lost)",
+    dot: "bg-stage-lost",
+    tint: "bg-stage-lost/18",
+    bar: "bg-stage-lost",
+    tintBar: "bg-stage-lost/22",
   },
 ];
 
@@ -109,11 +109,12 @@ export const chartColors = {
     "var(--color-cerulean)",
     "var(--color-raspberry)",
   ],
-  // "Other" in the pie: Sea Mist, not Slate. Slate next to Cerulean fails the normal-vision check (dataviz validator, 12.6 < 15).
-  other: "var(--color-sea-mist)",
+  // "Other" in the pie has its own role token: Sea Mist in light mode (Slate next to Cerulean failed the
+  // dataviz normal-vision check on white), a darker colour in dark mode (see app.css).
+  other: "var(--color-chart-other)",
   won: "var(--color-sea-green)",
   lost: "var(--color-marigold)",
-  grid: "var(--color-sea-mist)",
-  axis: "var(--color-slate)",
+  grid: "var(--color-line)",
+  axis: "var(--color-ink-muted)",
   stage: Object.fromEntries(STAGES.map((s) => [s.key, s.color])) as Record<Stage, string>,
 };

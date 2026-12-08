@@ -38,11 +38,11 @@ export function ConfirmDialog({
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-30 animate-fade-in bg-midnight/35" />
+        <AlertDialog.Overlay className="fixed inset-0 z-30 animate-fade-in bg-scrim" />
         <AlertDialog.Content className="fixed top-1/2 left-1/2 z-31 w-[440px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 animate-pop-in rounded-[18px] bg-panel p-6 shadow-drawer outline-none">
           <AlertDialog.Title className="text-lg font-semibold">{title}</AlertDialog.Title>
           <AlertDialog.Description asChild>
-            <div className="mt-2 text-sm text-slate">{description}</div>
+            <div className="mt-2 text-sm text-ink-muted">{description}</div>
           </AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-2.5">
             <AlertDialog.Cancel asChild>

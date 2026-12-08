@@ -9,7 +9,9 @@
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
-/* The whole brand lives here (spec "Look and feel"). Tailwind's default colours are switched off. */
+/* The whole brand lives here (spec "Look and feel"). Tailwind's default colours are switched off.
+   Brand colours keep one value in both modes; role tokens (page, panel, ink, line, the -ink shades, ...) are what
+   components use for anything that should follow the mode. Their dark values are in the [data-theme="dark"] block. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -25,8 +27,18 @@
   --color-midnight: #073b4c;
   --color-sea-mist: #cdd8db;
   --color-slate: #4a6670;
+
+  /* Role tokens: each light value is the colour the role used before dark mode. */
   --color-page: #f0f4f5;
   --color-panel: #ffffff;
+  --color-ink: #073b4c;
+  --color-ink-muted: #4a6670;
+  --color-line: #cdd8db;
+  --color-danger: #c2264b;
+  --color-stage-won: #073b4c;
+  --color-stage-lost: #4a6670;
+  --color-chart-other: #cdd8db;
+  --color-scrim: rgb(7 59 76 / 35%);
 
   --font-sans: "Instrument Sans", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -34,11 +46,55 @@
 
   --radius-panel: 14px;
   --radius-band: 22px;
-  --shadow-panel: 0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 6%);
-  --shadow-card: 0 1px 2px rgb(7 59 76 / 7%);
-  --shadow-lift: 0 6px 16px rgb(7 59 76 / 12%);
-  --shadow-drawer: -12px 0 40px rgb(7 59 76 / 18%);
-  --shadow-toast: 0 12px 28px rgb(7 59 76 / 25%);
+
+  /* Shadows are role tokens too. Tailwind copies a theme shadow's value into its class, so each one points at a
+     runtime variable (below) that the dark block can change. */
+  --shadow-panel: var(--elevation-panel);
+  --shadow-card: var(--elevation-card);
+  --shadow-lift: var(--elevation-lift);
+  --shadow-drawer: var(--elevation-drawer);
+  --shadow-toast: var(--elevation-toast);
+  --shadow-drag: var(--elevation-drag);
+}
+
+:root {
+  --elevation-panel: 0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 6%);
+  --elevation-card: 0 1px 2px rgb(7 59 76 / 7%);
+  --elevation-lift: 0 6px 16px rgb(7 59 76 / 12%);
+  --elevation-drawer: -12px 0 40px rgb(7 59 76 / 18%);
+  --elevation-toast: 0 12px 28px rgb(7 59 76 / 25%);
+  --elevation-drag: 0 12px 28px rgb(7 59 76 / 18%);
+}
+
+/* Dark mode (R8.5): data-theme="dark" on <html>. Only role tokens change; brand colours keep their value.
+   This block is unlayered, so it wins over the theme's :root values. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-ink: #cdd8db;
+  --color-ink-muted: #9db1b7;
+  --color-line: #23434e;
+  --color-sea-green-ink: #4ee3bb;
+  --color-marigold-ink: #ffd27a;
+  --color-cerulean-ink: #5cc3e4;
+  --color-raspberry-ink: #ff8aa5;
+  --color-danger: #c2264b;
+  --color-stage-won: #cdd8db;
+  --color-stage-lost: #7e98a0;
+  /* "Other" in the pie: Slate failed the dataviz check next to Cerulean on black (12.6 < 15); this grey scores 16.2. */
+  --color-chart-other: #5c5c5c;
+  /* Midnight, not black: a black dialog over black panels under a black scrim would not stand apart. */
+  --color-scrim: rgb(7 59 76 / 70%);
+
+  /* Black and stronger: on a black panel the surface colour does most of the separating. */
+  --elevation-panel: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 35%);
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 50%);
+  --elevation-lift: 0 6px 16px rgb(0 0 0 / 55%);
+  --elevation-drawer: -12px 0 40px rgb(0 0 0 / 60%);
+  --elevation-toast: 0 12px 28px rgb(0 0 0 / 60%);
+  --elevation-drag: 0 12px 28px rgb(0 0 0 / 60%);
 }
 
 @layer base {
@@ -49,7 +105,7 @@
     background: var(--color-page);
   }
   body {
-    color: var(--color-midnight);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 22px;
@@ -77,7 +133,7 @@
 .recharts-text {
   font-family: var(--font-mono);
   font-size: 11px;
-  fill: var(--color-slate);
+  fill: var(--color-ink-muted);
 }
 /* Month names on the x axis are words, so they use the body font (as in mockup D). */
 .recharts-xAxis-tick-labels .recharts-text {
@@ -111,7 +167,7 @@
       box-shadow: 0 0 0 4px var(--color-sea-green);
     }
     100% {
-      box-shadow: 0 1px 2px rgb(7 59 76 / 7%);
+      box-shadow: var(--shadow-card);
     }
   }
 }

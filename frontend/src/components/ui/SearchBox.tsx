@@ -20,7 +20,7 @@ export function SearchBox({
   return (
     <label
       className={cn(
-        "flex h-[38px] w-[260px] items-center gap-2 rounded-[10px] bg-panel px-3 text-slate shadow-panel transition focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,white)]",
+        "flex h-[38px] w-[260px] items-center gap-2 rounded-[10px] bg-panel px-3 text-ink-muted shadow-panel transition focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,white)]",
         className,
       )}
     >
@@ -32,14 +32,14 @@ export function SearchBox({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={label ?? placeholder}
-        className="w-full min-w-0 border-0 bg-transparent text-midnight outline-none placeholder:text-slate [&::-webkit-search-cancel-button]:hidden"
+        className="w-full min-w-0 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => onChange("")}
-          className="text-slate hover:text-midnight"
+          className="text-ink-muted hover:text-ink"
         >
           <X size={14} />
         </button>

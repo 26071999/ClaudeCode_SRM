@@ -6,7 +6,7 @@ import { type Columns, openTotals, stageShares } from "./board";
 
 function Kbd({ children }: { children: string }) {
   return (
-    <span className="num rounded-md bg-panel px-1.5 py-px text-[11px] text-midnight shadow-[0_1px_0_var(--color-sea-mist)]">
+    <span className="num rounded-md bg-panel px-1.5 py-px text-[11px] text-ink shadow-[0_1px_0_var(--color-line)]">
       {children}
     </span>
   );
@@ -23,7 +23,7 @@ export function BoardSummary({ columns }: { columns: Columns }) {
           <span className="num text-xl font-semibold" data-testid="open-value">
             {money(t.value)}
           </span>
-          <span className="text-xs text-slate">
+          <span className="text-xs text-ink-muted">
             expected{" "}
             <span className="num" data-testid="open-expected">
               {money(t.expected)}
@@ -32,7 +32,7 @@ export function BoardSummary({ columns }: { columns: Columns }) {
             <span className={t.late ? "font-semibold text-raspberry-ink" : undefined}>{t.late} late</span>
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-slate">
+        <div className="flex items-center gap-1.5 text-xs text-ink-muted">
           Keyboard: <Kbd>Space</Kbd> pick up, <Kbd>←</Kbd>
           <Kbd>→</Kbd>
           <Kbd>↑</Kbd>

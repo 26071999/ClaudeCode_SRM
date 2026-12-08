@@ -15,5 +15,5 @@ export function FollowUpTag({
 }) {
   if (overdue) return <LateTag>{overdueText(daysOverdue)}</LateTag>;
   if (dueSoon) return <SoonTag>Due {dateShort(date)}</SoonTag>;
-  return <span className="text-xs text-slate">Due {dateShort(date)}</span>;
+  return <span className="text-xs text-ink-muted">Due {dateShort(date)}</span>;
 }

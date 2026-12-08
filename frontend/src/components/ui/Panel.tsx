@@ -10,7 +10,7 @@ export function PanelHeader({ title, sub, action }: { title: ReactNode; sub?: Re
     <div className="mb-3.5 flex items-center justify-between gap-3">
       <div className="min-w-0">
         <h2 className="text-lg leading-[26px] font-semibold">{title}</h2>
-        {sub && <div className="text-xs leading-4 text-slate">{sub}</div>}
+        {sub && <div className="text-xs leading-4 text-ink-muted">{sub}</div>}
       </div>
       {action}
     </div>

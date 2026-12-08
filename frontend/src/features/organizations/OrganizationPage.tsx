@@ -70,7 +70,7 @@ export function OrganizationPage() {
       />
       {o.notes && (
         <section className="rounded-panel bg-panel px-7 py-5 shadow-panel">
-          <h2 className="text-xs font-semibold tracking-wide text-slate uppercase">Notes</h2>
+          <h2 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">Notes</h2>
           <p className="mt-1 whitespace-pre-line">{o.notes}</p>
         </section>
       )}
@@ -90,7 +90,7 @@ export function OrganizationPage() {
                 <Link to={`/contacts/${c.id}`} className="font-semibold hover:text-sea-green-ink hover:underline">
                   {c.name}
                 </Link>
-                <div className="text-xs text-slate">{c.job_title ?? "No job title"}</div>
+                <div className="text-xs text-ink-muted">{c.job_title ?? "No job title"}</div>
               </div>
               <StatusPill status={c.status} />
             </LinkedRow>
@@ -111,7 +111,7 @@ export function OrganizationPage() {
                 <Link to={`/deals/${d.id}`} className="font-semibold hover:text-sea-green-ink hover:underline">
                   {d.name}
                 </Link>
-                <div className="text-xs text-slate">
+                <div className="text-xs text-ink-muted">
                   <CloseDate deal={d} />
                 </div>
               </div>

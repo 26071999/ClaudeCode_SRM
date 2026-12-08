@@ -21,7 +21,7 @@ export function RecordHeader({
     <Panel className="px-7 py-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-xs font-semibold tracking-wide text-slate uppercase">{kicker}</div>
+          <div className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{kicker}</div>
           <h1 className="mt-1 flex flex-wrap items-center gap-3 text-[28px] leading-9 font-semibold">
             {title}
             {badges}
@@ -32,7 +32,7 @@ export function RecordHeader({
       <dl className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-6 gap-y-4">
         {facts.map((f) => (
           <div key={f.label} className="min-w-0 rounded-xl bg-page px-4 py-3">
-            <dt className="text-xs text-slate">{f.label}</dt>
+            <dt className="text-xs text-ink-muted">{f.label}</dt>
             <dd className="mt-0.5 truncate font-semibold">{f.value}</dd>
           </div>
         ))}
@@ -57,7 +57,7 @@ export function LinkedList({
     <Panel>
       <PanelHeader title={title} action={action} />
       {children.length === 0 ? (
-        <p className="py-4 text-slate">{empty}</p>
+        <p className="py-4 text-ink-muted">{empty}</p>
       ) : (
         <ul className="flex flex-col">{children}</ul>
       )}
@@ -70,5 +70,5 @@ export function LinkedRow({ children }: { children: ReactNode }) {
 }
 
 export function Dash() {
-  return <span className="font-normal text-slate">-</span>;
+  return <span className="font-normal text-ink-muted">-</span>;
 }

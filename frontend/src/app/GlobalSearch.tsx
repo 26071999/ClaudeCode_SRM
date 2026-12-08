@@ -100,7 +100,7 @@ export function GlobalSearch() {
           aria-label="Search results"
           className="absolute top-11 right-0 z-30 w-[340px] rounded-panel bg-panel p-1.5 shadow-lift"
         >
-          {hits.length === 0 && <li className="px-3 py-2.5 text-slate">Nothing matches "{q.trim()}".</li>}
+          {hits.length === 0 && <li className="px-3 py-2.5 text-ink-muted">Nothing matches "{q.trim()}".</li>}
           {hits.map((h, i) => {
             const Icon = ICON[h.kind];
             return (
@@ -115,10 +115,10 @@ export function GlobalSearch() {
                     i === active && "bg-page",
                   )}
                 >
-                  <Icon size={16} className="flex-none text-slate" aria-hidden />
+                  <Icon size={16} className="flex-none text-ink-muted" aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{h.label}</span>
-                    <span className="block truncate text-xs text-slate">{h.sub}</span>
+                    <span className="block truncate text-xs text-ink-muted">{h.sub}</span>
                   </span>
                 </button>
               </li>

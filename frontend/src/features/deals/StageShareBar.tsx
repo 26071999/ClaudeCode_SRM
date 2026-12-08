@@ -38,12 +38,12 @@ export function StageShareBar({ stages, onPick }: { stages: StageShare[]; onPick
             <div className="flex items-center gap-2 font-semibold">
               <i className={cn("size-2.5 rounded-[3px]", stageInfo(s.stage).dot)} />
               {stageInfo(s.stage).label}
-              <span className="ml-auto text-xs font-medium text-slate">
+              <span className="ml-auto text-xs font-medium text-ink-muted">
                 {plural(s.count, "deal")} · {Math.round(s.share_pct)}%
               </span>
             </div>
             <div className="num mt-1 text-xl font-semibold">{money(s.value)}</div>
-            <div className="num text-xs text-slate">expected {money(s.expected)}</div>
+            <div className="num text-xs text-ink-muted">expected {money(s.expected)}</div>
           </Link>
         ))}
       </div>

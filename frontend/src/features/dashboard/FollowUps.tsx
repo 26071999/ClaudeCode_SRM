@@ -27,7 +27,7 @@ export function FollowUps({ items, overdue }: { items: Dashboard["follow_ups"]; 
     <Panel id="followups" className="scroll-mt-6">
       <PanelHeader title="Follow-ups" action={overdue > 0 ? <LateTag>{overdue} overdue</LateTag> : undefined} />
       {items.length === 0 ? (
-        <p className="py-6 text-slate">No open follow-ups. Add one when you log an activity.</p>
+        <p className="py-6 text-ink-muted">No open follow-ups. Add one when you log an activity.</p>
       ) : (
         <ul className="flex max-h-[420px] flex-col overflow-y-auto pr-1" aria-label="Open follow-ups">
           {items.map((f) => (
@@ -51,7 +51,7 @@ export function FollowUps({ items, overdue }: { items: Dashboard["follow_ups"]; 
                       {f.contact_name}
                     </Link>
                   )}
-                  {f.contact_id && f.deal_id && <span className="text-slate"> · </span>}
+                  {f.contact_id && f.deal_id && <span className="text-ink-muted"> · </span>}
                   {f.deal_id && (
                     <Link to={`/deals/${f.deal_id}`} className="hover:underline">
                       {f.deal_name}

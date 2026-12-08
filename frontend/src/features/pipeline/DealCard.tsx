@@ -16,7 +16,7 @@ export function CardBody({ deal }: { deal: Deal }) {
   return (
     <>
       <div className="leading-[19px] font-semibold">{deal.name}</div>
-      <div className="flex items-center gap-[5px] text-xs leading-4 text-slate">
+      <div className="flex items-center gap-[5px] text-xs leading-4 text-ink-muted">
         {deal.organization_name && (
           <>
             <Building2 size={12} aria-hidden />
@@ -90,7 +90,7 @@ export function DragCard({ deal }: { deal: Deal }) {
     <div
       className={cn(
         cardBase,
-        "-rotate-[1.5deg] cursor-grabbing shadow-[0_0_0_3px_var(--color-cerulean-ink),0_12px_28px_rgb(7_59_76/18%)]",
+        "-rotate-[1.5deg] cursor-grabbing shadow-[0_0_0_3px_var(--color-cerulean-ink),var(--shadow-drag)]",
       )}
       data-testid="drag-card"
     >

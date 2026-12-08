@@ -22,7 +22,7 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
   const today = todayISO();
 
   if (items.length === 0)
-    return <p className="py-4 text-slate">Nothing logged yet. Log a call, email or note to start the timeline.</p>;
+    return <p className="py-4 text-ink-muted">Nothing logged yet. Log a call, email or note to start the timeline.</p>;
 
   return (
     <>
@@ -40,12 +40,12 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
                 <p
                   className={cn(
                     "font-medium",
-                    isActivity && item.done && item.follow_up_date && "text-slate line-through",
+                    isActivity && item.done && item.follow_up_date && "text-ink-muted line-through",
                   )}
                 >
                   {item.description}
                 </p>
-                <p className="text-xs leading-[18px] text-slate">
+                <p className="text-xs leading-[18px] text-ink-muted">
                   <Related item={item} page={page} />
                   {dateTimeShort(item.occurred_at)}
                 </p>
@@ -67,7 +67,7 @@ export function Timeline({ items, page }: { items: TimelineItem[]; page: "contac
                     />
                     <span className="text-xs font-semibold">Follow-up</span>
                     {!item.done && <FollowUpTag date={item.follow_up_date} {...fu} />}
-                    {item.done && <span className="text-xs text-slate">Done</span>}
+                    {item.done && <span className="text-xs text-ink-muted">Done</span>}
                   </div>
                 )}
               </div>

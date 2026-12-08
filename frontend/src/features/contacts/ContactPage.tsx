@@ -84,7 +84,7 @@ export function ContactPage() {
                 <Link to={`/deals/${d.id}`} className="font-semibold hover:text-sea-green-ink hover:underline">
                   {d.name}
                 </Link>
-                <div className="text-xs text-slate">
+                <div className="text-xs text-ink-muted">
                   <CloseDate deal={d} />
                 </div>
               </div>

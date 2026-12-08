@@ -63,7 +63,7 @@ export function Column({
           <b className="num text-[15px]" data-testid="column-value">
             {money(t.value)}
           </b>
-          <span className="text-slate">
+          <span className="text-ink-muted">
             exp. <span data-testid="column-expected">{moneyShort(t.expected)}</span>
           </span>
         </div>
@@ -75,7 +75,7 @@ export function Column({
         type="button"
         onClick={onAdd}
         aria-label={`Add deal to ${info.label}`}
-        className="flex h-[34px] w-full items-center justify-center gap-1.5 rounded-xl bg-panel/55 text-xs font-semibold text-slate transition hover:bg-panel hover:text-midnight"
+        className="flex h-[34px] w-full items-center justify-center gap-1.5 rounded-xl bg-panel/55 text-xs font-semibold text-ink-muted transition hover:bg-panel hover:text-ink"
       >
         <Plus size={14} aria-hidden /> Add deal
       </button>
@@ -90,7 +90,7 @@ export function Column({
           {deals.map((d) => (
             <DealCard key={d.id} deal={d} onOpen={onOpen} flash={d.id === flashId} />
           ))}
-          {deals.length === 0 && <p className="py-4 text-center text-xs text-slate">Drop a deal here</p>}
+          {deals.length === 0 && <p className="py-4 text-center text-xs text-ink-muted">Drop a deal here</p>}
         </div>
       </SortableContext>
     </section>

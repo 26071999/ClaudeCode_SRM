@@ -10,7 +10,7 @@ export function RecentActivity({ items }: { items: Dashboard["recent"] }) {
     <Panel>
       <PanelHeader title="Recent activity" />
       {items.length === 0 ? (
-        <p className="py-6 text-slate">Nothing has happened yet.</p>
+        <p className="py-6 text-ink-muted">Nothing has happened yet.</p>
       ) : (
         <ul className="flex flex-col" aria-label="Recent activity">
           {items.map((r) => (
@@ -28,7 +28,7 @@ export function RecentActivity({ items }: { items: Dashboard["recent"] }) {
                       {r.contact_name}
                     </Link>
                   )}
-                  {r.contact_id && r.deal_id && <span className="text-slate"> · </span>}
+                  {r.contact_id && r.deal_id && <span className="text-ink-muted"> · </span>}
                   {r.deal_id && (
                     <Link to={`/deals/${r.deal_id}`} className="hover:underline">
                       {r.deal_name}
@@ -36,7 +36,7 @@ export function RecentActivity({ items }: { items: Dashboard["recent"] }) {
                   )}
                 </div>
               </div>
-              <span className="text-xs whitespace-nowrap text-slate">{dateTimeShort(r.occurred_at)}</span>
+              <span className="text-xs whitespace-nowrap text-ink-muted">{dateTimeShort(r.occurred_at)}</span>
             </li>
           ))}
         </ul>

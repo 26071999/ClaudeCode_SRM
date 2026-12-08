@@ -3,7 +3,7 @@ import { useId } from "react";
 import { cn } from "../../lib/cn";
 
 const control =
-  "w-full rounded-[10px] border-0 bg-page px-3 text-sm font-normal text-midnight outline-none transition placeholder:text-slate/70 focus:bg-panel focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,white)] aria-[invalid=true]:shadow-[0_0_0_2px_var(--color-raspberry-ink)]";
+  "w-full rounded-[10px] border-0 bg-page px-3 text-sm font-normal text-ink outline-none transition placeholder:text-ink-muted/70 focus:bg-panel focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,white)] aria-[invalid=true]:shadow-[0_0_0_2px_var(--color-raspberry-ink)]";
 
 /** A labelled form control with its error underneath. The child gets the id and aria attributes. */
 export function Field({
@@ -30,7 +30,7 @@ export function Field({
       <span
         id={errId}
         role={error ? "alert" : undefined}
-        className={cn("min-h-4 text-xs leading-4", error ? "font-medium text-raspberry-ink" : "text-slate")}
+        className={cn("min-h-4 text-xs leading-4", error ? "font-medium text-raspberry-ink" : "text-ink-muted")}
       >
         {error ?? hint ?? ""}
       </span>

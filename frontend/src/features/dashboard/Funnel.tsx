@@ -10,7 +10,7 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
     <Panel>
       <PanelHeader
         title="Sales funnel"
-        action={<span className="text-xs text-slate">Value that reached each stage</span>}
+        action={<span className="text-xs text-ink-muted">Value that reached each stage</span>}
       />
       <ol className="flex flex-col" data-testid="funnel">
         {steps.map((s, i) => {
@@ -19,7 +19,7 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
           return (
             <li key={s.stage}>
               {i > 0 && s.carried_pct != null && (
-                <div className="pl-[108px] text-[11px] leading-4 text-slate">
+                <div className="pl-[108px] text-[11px] leading-4 text-ink-muted">
                   {Math.round(s.carried_pct)}% carried on from {stageInfo(steps[i - 1].stage).label}
                 </div>
               )}

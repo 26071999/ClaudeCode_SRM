@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <!-- Apply the saved mode before the first paint, so a reload never flashes light mode (same rule as lib/theme.ts). -->
+    <script>
+      try {
+        if (localStorage.getItem("accountable-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch {
+        // Storage blocked: open in light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

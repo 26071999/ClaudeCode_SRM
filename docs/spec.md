@@ -48,7 +48,7 @@ Decisions on points that could be read more than one way. They are settled, and 
 14. **Where a deal lands when its stage changes in the edit form** (or anywhere other than the board): at the top of its new column, the same as a deal added from a column.
 15. **Tests and a running app share a machine.** The end-to-end tests start their own backend on port 8001 and frontend on port 5174, with their own database, so they can run while `npm run dev` is running.
 16. **What the pie chart shows.** Revenue won in the last 12 months by the organization's industry. It uses the same Won deals and 12 months as the revenue line chart (R6.2), so the pie's total always equals that chart's total. The four biggest industries get their own slice. Everything else, including deals with no organization or an organization with no industry, goes into "Other". Industry is free text, so values are grouped after trimming spaces and ignoring case ("retail" and "Retail " count as one).
-17. **Dark surfaces follow the brand skill to the letter.** The page is `#04232E` and panels and cards are pure black `#000000`. The rail, the dashboard summary band and toasts stay Midnight in both modes, so in dark mode they sit slightly lighter than the page.
+17. **Dark surfaces follow the brand skill to the letter.** The page is `#04232E` and panels and cards are pure black `#000000`. The rail, the dashboard summary band, toasts and tooltips (the rail's, the toggle's and the charts') stay Midnight in both modes, so in dark mode they sit slightly lighter than the page.
 18. **Colour names and colour roles.** Midnight was both "the body text colour" and "a fill". Dark mode needs those apart, so roles that change with the mode have their own tokens (`ink`, `ink-muted`, `line`, `page`, `panel`, the `-ink` shades, the Won and Lost stage colours, the danger fill). Brand colours used as fills (Sea Green, Marigold, Coral, Cerulean, Raspberry, Midnight) keep one value in both modes, and text on them stays Midnight or white as the brand skill says. In light mode every role token has the same value as the colour it replaced, so light mode looks exactly as before.
 19. **Where the mode is remembered.** In the browser's `localStorage`, not the database. It is a preference of the screen, not business data, so `npm run seed` doesn't reset it, and another browser on the same computer starts in light mode.
 
@@ -140,7 +140,7 @@ A lead is a contact with the lead status, so there's no separate list of leads. 
 - R6.6 **Follow-ups:** every open follow-up (not done), overdue ones first (Raspberry "Overdue" tag), then the rest by date, with a Marigold "Due soon" tag on those due within 7 days (concern 13). Each one has a "Done" checkbox and a link to its contact or deal. Marking one done shows a toast with Undo. The panel scrolls when the list is long.
 - R6.7 **Recent activity:** the 10 most recent activities and stage events across all records, each linked to its record.
 - R6.8 All figures come from the server's `/api/dashboard` answer, so they match the data, and they refresh after any change. A deal marked Won or a new follow-up shows up as soon as you go back to the dashboard.
-- R6.9 **Revenue won by industry** (a donut chart, concern 16): up to four industry slices plus "Other", in the chart series colours (Sea Green, Marigold, Coral, Cerulean) with `--color-chart-other` for Other: Sea Mist in light mode (Slate failed the colour check next to Cerulean on white), Slate in dark mode (Sea Mist would be the brightest slice on black). The centre shows the total. A legend beside it lists each slice with its value and share in %. Hovering a slice or a legend row highlights the slice and shows its name, value and share in the centre.
+- R6.9 **Revenue won by industry** (a donut chart, concern 16): up to four industry slices plus "Other", in the chart series colours (Sea Green, Marigold, Coral, Cerulean) with `--color-chart-other` for Other: Sea Mist in light mode (Slate failed the colour check next to Cerulean on white), a neutral dark grey `#5C5C5C` in dark mode (Sea Mist would be the brightest slice on black, and Slate failed the same check next to Cerulean on black, 12.6 against a floor of 15; the grey scores 16.2). The centre shows the total. A legend beside it lists each slice with its value and share in %. Hovering a slice or a legend row highlights the slice and shows its name, value and share in the centre.
 - R6.10 **The dashboard is a way into the app, not only a report:**
   - The left rail goes to every page (Dashboard, Pipeline, Deals, Contacts, Organizations) on one click, with the current page marked.
   - The open pipeline and expected revenue tiles open the pipeline board, and "won this month" opens it at the Won column. The overdue tile scrolls to the follow-ups panel.
@@ -187,8 +187,8 @@ Dark mode is the attribute `data-theme="dark"` on `<html>`. One `[data-theme="da
 | `--color-coral` | `#F78C6B` | Third series, stage Proposal, secondary call to action (Midnight text) |
 | `--color-cerulean` | `#118AB2` | Information, stage Negotiation, fills and large text only |
 | `--color-raspberry` | `#EF476F` | Late and overdue markers, chart marks |
-| `--color-midnight` | `#073B4C` | Rail, summary band and toast background; text on Sea Green, Marigold and Coral fills |
-| `--color-sea-mist` | `#CDD8DB` | Text on the rail, band and toasts (8.3:1 on Midnight) |
+| `--color-midnight` | `#073B4C` | Rail, summary band, toast and tooltip background; text on Sea Green, Marigold and Coral fills |
+| `--color-sea-mist` | `#CDD8DB` | Text on the rail, band, toasts and tooltips (8.3:1 on Midnight) |
 | `--color-slate` | `#4A6670` | The brand slate; replaces Tailwind's `slate` scale |
 | `--color-white` | `#FFFFFF` | Text on Raspberry and Cerulean fills, highlights on the rail and band |
 
@@ -197,7 +197,7 @@ Dark mode is the attribute `data-theme="dark"` on `<html>`. One `[data-theme="da
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--color-page` | `#F0F4F5` | `#04232E` | Page background, inputs, cards on the board |
-| `--color-panel` | `#FFFFFF` | `#000000` | Panels, tables, column headers, drawers, dialogs, chart tooltips |
+| `--color-panel` | `#FFFFFF` | `#000000` | Panels, tables, column headers, drawers, dialogs |
 | `--color-ink` | `#073B4C` | `#CDD8DB` | Body text and headings (dark: 14.4:1 / 11.2:1) |
 | `--color-ink-muted` | `#4A6670` | `#9DB1B7` | Secondary text, form hints, chart axis labels (dark: 9.4:1 / 7.3:1) |
 | `--color-line` | `#CDD8DB` | `#23434E` | Chart grid lines and cursor, checkbox outline, subtle dividers |
@@ -208,13 +208,13 @@ Dark mode is the attribute `data-theme="dark"` on `<html>`. One `[data-theme="da
 | `--color-danger` | `#C2264B` | `#C2264B` | Delete button and "Late" pill fills, with white text (5.7:1), same in both modes |
 | `--color-stage-won` | `#073B4C` | `#CDD8DB` | Stage Won: dots, squares, pill tint |
 | `--color-stage-lost` | `#4A6670` | `#7E98A0` | Stage Lost: dots, squares, pill tint |
-| `--color-chart-other` | `#CDD8DB` | `#4A6670` | "Other" in the industry pie |
-| `--color-scrim` | Midnight at 35% | black at 60% | Overlay behind drawers and dialogs |
+| `--color-chart-other` | `#CDD8DB` | `#5C5C5C` | "Other" in the industry pie |
+| `--color-scrim` | Midnight at 35% | Midnight at 70% | Overlay behind drawers and dialogs (dark: Midnight, not black, so a black dialog stands apart from the black panels behind it) |
 
 Tailwind's default colours are switched off. Use only these tokens everywhere in the app. Use a role token wherever the colour should follow the mode (`text-ink`, not `text-midnight`, for body text); use a brand colour only for a fill, or for text sitting on a brand fill.
 
 - Chart series order: Sea Green, Marigold, Coral, Cerulean, Raspberry.
-- Panels use `--color-panel`, rounded (14px radius) and soft-shadowed, with no outline. These are theme variables too: `--radius-panel` and `--shadow-panel`, used as `rounded-panel shadow-panel`. The shadows (`--shadow-panel`, `--shadow-card`, `--shadow-lift`, `--shadow-drawer`, `--shadow-toast`) are role tokens as well: Midnight-tinted in light mode (`--shadow-panel` is `0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 6%)`), black and stronger in dark mode, where the black panel against the `#04232E` page does most of the separating. Panels are separated by shadow, surface colour and space, never by thin borders or a border on one edge.
+- Panels use `--color-panel`, rounded (14px radius) and soft-shadowed, with no outline. These are theme variables too: `--radius-panel` and `--shadow-panel`, used as `rounded-panel shadow-panel`. The shadows (`--shadow-panel`, `--shadow-card`, `--shadow-lift`, `--shadow-drawer`, `--shadow-toast`) are role tokens as well: Midnight-tinted in light mode (`--shadow-panel` is `0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 6%)`), black and stronger in dark mode, where the black panel against the `#04232E` page does most of the separating. Tailwind copies a theme shadow's value into its class, so each `--shadow-*` theme variable points at a plain runtime variable (`--shadow-panel: var(--elevation-panel)`), and the light and dark blocks set the `--elevation-*` values; a shadow class then follows the mode like a colour class does. Panels are separated by shadow, surface colour and space, never by thin borders or a border on one edge.
 - Dark mode also sets `color-scheme: dark` on `<html>`, so native `<select>` lists, date pickers and scrollbars draw dark too.
 - No gradient fills, except a very light fade under the revenue line chart.
 
@@ -238,7 +238,7 @@ Tailwind's default colours are switched off. Use only these tokens everywhere in
 - **Feedback:** short toasts (bottom right, Midnight) confirm moves ("Dock scheduling moved to Negotiation. Probability is now 80%."), adds and "Mark done", with Undo on "Mark done".
 - Forms open in a right-hand drawer, 480px wide. Delete confirms are a centred dialog. Selects are native `<select>` elements styled to the brand; checkboxes and dialogs are Radix.
 - Stage and status pills: rounded, with a tinted background in the stage colour at 18% (for example `bg-sea-green/18`) and `ink` text, plus a solid dot in the full stage colour. Won and Lost use `--color-stage-won` and `--color-stage-lost`.
-- **Dark mode** keeps the same layout, type, sizes and spacing; only the colour tokens change. The rail, the summary band and toasts stay Midnight. Charts read every colour from the tokens: series and stage colours are the same in both modes, while axis labels, grid lines, the tooltip panel and "Other" in the pie follow the role tokens. The light fade under the revenue line fades to transparent, so it works on both panel colours.
+- **Dark mode** keeps the same layout, type, sizes and spacing; only the colour tokens change. The rail, the summary band, toasts and tooltips stay Midnight. Charts read every colour from the tokens: series and stage colours are the same in both modes, while axis labels, grid lines and "Other" in the pie follow the role tokens; chart tooltips are Midnight in both modes, like the other tooltips. The light fade under the revenue line fades to transparent, so it works on both panel colours.
 
 ### Words
 
@@ -292,7 +292,7 @@ frontend/
   openapi.json          exported backend schema (committed)
   src/
     app/                routes, layout (Rail, TopBar, GlobalSearch, ThemeToggle), query client
-    components/ui/      generic brand-styled parts: Button, Panel, Pill, Drawer, ConfirmDialog, DataTable, Field, Money and others
+    components/ui/      generic brand-styled parts: Button, Panel, Pill, Drawer, ConfirmDialog, DataTable, Field, Money, Tip (the Midnight tooltip) and others
     lib/                cn(), money/date formatting, api.ts (typed client), api-types.ts (generated), afterDelete.ts, theme.ts (read, apply and save the mode)
     features/
       organizations/    pages, form, drawer, delete dialog, query hooks
@@ -396,7 +396,7 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 ### Tests
 
 - **Backend (pytest):** stage rules (probability reset, manual probability kept, close date on Won/Lost, stage events), the delete rules with shared activities, move and reorder, timeline, dashboard figures against a small known data set (12-month buckets, funnel, overdue, industry grouping with top four plus Other and its total equal to the 12-month revenue), validation errors including whole cents, the host check, the seed, and the committed `frontend/openapi.json` matching the app. Each test gets a fresh temporary database and an app from `create_app()`.
-- **Frontend (Vitest):** component tests render pages with the real API client against a fake backend (`frontend/src/test/`: `fakeApi` routes, `renderPage`/`renderApp`, typed sample records), covering every page, drawer, dialog, the shell and global search, the board (keyboard and pointer moves, rollback) and the dashboard charts; plus money and date formatting, late and expected-revenue rules, follow-up tags, board moves and failed-move rollback, the collision rule, table search and sort, forms, the confirm dialog, dashboard wording, refreshing after a delete, and the theme (light by default, the toggle sets and saves the mode, an unknown or unreadable saved value falls back to light).
+- **Frontend (Vitest):** component tests render pages with the real API client against a fake backend (`frontend/src/test/`: `fakeApi` routes, `renderPage`/`renderApp`, typed sample records), covering every page, drawer, dialog, the shell and global search, the board (keyboard and pointer moves, rollback) and the dashboard charts; plus money and date formatting, late and expected-revenue rules, follow-up tags, board moves and failed-move rollback, the collision rule, table search and sort, forms, the confirm dialog, dashboard wording, refreshing after a delete, and the theme (light by default, the toggle sets and saves the mode, an unknown or unreadable saved value falls back to light, and the inline start-up script in `index.html` run against the same cases). Two tests guard the colour tokens: `styles/tokens.test.ts` reads `app.css` and checks every role token has a dark value, the light values equal the colours they replaced, and the contrast floors in both modes; `styles/usage.test.ts` scans the source for `dark:` variants, raw colours and colour names used where a role token is meant.
 - **End to end (Playwright Test, installed Chrome via `channel: "chrome"`):** starts the backend on port 8001 with `ACCOUNTABLE_DB_PATH` pointing at a test file that is reseeded before the run, plus the frontend on port 5174 (with its own Vite cache folder, `ACCOUNTABLE_VITE_CACHE_DIR`) proxying to it (concern 15). Covers: dashboard loads with data; add, search, sort, edit and delete on each table, surviving a reload; contact status filter; record pages show linked records; drag between and within columns, surviving a reload, with totals changing; a drop outside the board puts the card back; add a deal in a column; log an activity and follow-up and see it on the timeline and dashboard; mark it done; a failed timeline action shows a toast; every rail item opens its page; dashboard tiles and stage-bar parts open the board at the right column; the industry pie shows and its centre changes on hover; the app opens in light mode, the top-bar toggle switches it to dark and back, and dark mode is still on after a reload; reset brings back the sample data; no console errors on any page.
 
 ## How a change is checked

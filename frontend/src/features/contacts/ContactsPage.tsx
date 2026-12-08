@@ -16,7 +16,7 @@ import { type Contact, useContacts } from "./hooks";
 import { StatusPill } from "./StatusPill";
 
 const STATUS_ORDER = STATUSES.map((s) => s.key);
-const muted = (v: string | null | undefined) => v ?? <span className="text-slate">-</span>;
+const muted = (v: string | null | undefined) => v ?? <span className="text-ink-muted">-</span>;
 
 export function ContactsPage() {
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ export function ContactsPage() {
         accessorFn: (c) => c.email ?? undefined,
         sortUndefined: "last",
         sortingFn: "text",
-        cell: ({ row }) => <span className="text-slate">{row.original.email ?? "-"}</span>,
+        cell: ({ row }) => <span className="text-ink-muted">{row.original.email ?? "-"}</span>,
       },
       {
         id: "phone",
@@ -77,7 +77,7 @@ export function ContactsPage() {
         accessorFn: (c) => c.phone ?? undefined,
         sortUndefined: "last",
         sortingFn: "text",
-        cell: ({ row }) => <span className="num text-xs text-slate">{row.original.phone ?? "-"}</span>,
+        cell: ({ row }) => <span className="num text-xs text-ink-muted">{row.original.phone ?? "-"}</span>,
       },
       {
         id: "actions",
@@ -122,12 +122,12 @@ export function ContactsPage() {
                   aria-checked={status === o.key}
                   onClick={() => setStatus(o.key)}
                   className={cn(
-                    "flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-slate transition hover:text-midnight",
-                    status === o.key && "bg-panel text-midnight shadow-card",
+                    "flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-ink-muted transition hover:text-ink",
+                    status === o.key && "bg-panel text-ink shadow-card",
                   )}
                 >
                   {o.label}
-                  <span className="num text-xs font-medium text-slate">{o.count}</span>
+                  <span className="num text-xs font-medium text-ink-muted">{o.count}</span>
                 </button>
               ))}
             </div>
