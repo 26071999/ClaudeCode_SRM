@@ -18,7 +18,8 @@
     "format": "prettier --write frontend e2e && uv run ruff format",
     "format:check:web": "prettier --check frontend e2e",
     "lint:web": "eslint frontend e2e",
-    "secrets": "gitleaks git --no-banner --redact . && gitleaks dir --no-banner --redact ."
+    "secrets": "gitleaks git --no-banner --redact . && gitleaks dir --no-banner --redact .",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -29,6 +30,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
     "typescript-eslint": "^8.75.0"
   }

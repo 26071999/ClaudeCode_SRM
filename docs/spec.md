@@ -240,6 +240,8 @@ package.json            npm scripts, workspaces: ["frontend"]
 pyproject.toml, uv.lock backend Python project (uv); `accountable` is an installable package
 scripts/test-all.mjs    `npm test`: runs the three suites and prints a summary
 scripts/check.mjs       `npm run check`: formatting, lint, types, secrets and tests, then a summary
+scripts/hooks/          Claude Code hooks: stop-check.mjs (check:quick when a turn ends), protect-env.mjs (no .env edits)
+lefthook.yml            git pre-commit hook: format the staged files, then lint, types and gitleaks
 eslint.config.mjs, .prettierrc.json, .gitleaks.toml   check settings (ruff and ty are in pyproject.toml)
 shared/
   rule-cases.json       late / expected-revenue cases read by both pytest and Vitest
@@ -359,6 +361,9 @@ All JSON, under `/api`. Errors use FastAPI's standard 422 body for validation an
 | `npm run check` | `scripts/check.mjs`: every check in turn, then a summary; fails if any failed. Prettier and ESLint (frontend and `e2e/`), `tsc` (frontend), `ruff format --check`, `ruff check` and `ty` (backend), gitleaks (git history and working folder), then `npm test`. |
 | `npm run check:quick` | The same, with the unit and API suites in place of `npm test`, so no end-to-end tests. |
 | `npm run format` | Prettier and `ruff format` fix the formatting. |
+| `git commit` | The lefthook pre-commit hook (installed by `npm install` through `prepare`) formats the staged files with Prettier and `ruff format` and stages the result, then runs ESLint and `ruff check` on the staged files, `tsc` and `ty` on the whole project, and `gitleaks git --pre-commit --staged`. No tests. `git commit --no-verify` skips it. |
+
+**Claude Code hooks** (`.claude/settings.json`). Stop: `scripts/hooks/stop-check.mjs` runs `npm run check:quick` when Claude finishes a turn. On failure it blocks the stop once with the output (`decision: "block"`); when `stop_hook_active` says Claude is already continuing because of this hook, it lets Claude stop, so it cannot loop. PreToolUse: `scripts/hooks/protect-env.mjs` denies Edit, Write, MultiEdit and NotebookEdit on a file named `.env` (not `.env.example`), and Bash or PowerShell commands that write, move, copy over or delete one, where `.env` stands as a path. For a .NET reader: a pre-commit hook is like a gated check-in, and the Claude Code hooks are like build events around each step.
 
 **Check rules.** ESLint uses the recommended sets of `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y` (config in `eslint.config.mjs`), with Prettier's clashing rules off. The React Hooks and accessibility sets apply to `frontend/src` only, since `e2e/` has no React code. In `e2e/`, `no-empty-pattern` allows `{}` as a parameter, because Playwright requires an object pattern as a fixture's first argument (agreed 2026-12-07). Warnings, such as TanStack Table's `incompatible-library` notice for the React Compiler (not used here), are shown but don't fail the check. Ruff uses its default rules plus `C901` (config in `pyproject.toml`). Both cap cyclomatic complexity at 15 per function. Line width is 120 for both formatters. gitleaks uses `.gitleaks.toml`: the default rules, skipping the git-ignored `.env`, dependency, build and data folders. gitleaks must be on the PATH (Windows: `winget install Gitleaks.Gitleaks`). For a .NET reader: ESLint and ruff are like Roslyn analyzers whose errors fail the build, Prettier and `ruff format` like `dotnet format`, and `tsc` and `ty` like the compiler's type check.
 

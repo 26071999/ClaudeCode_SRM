@@ -22,6 +22,11 @@ When a change is done, update `docs/spec.md` so it describes the product with th
 - Run `npm run check` before calling a piece of work done, and fix what it finds without weakening a rule. If a rule doesn't suit the project, ask first.
 - gitleaks must be installed and on the PATH (on Windows: `winget install Gitleaks.Gitleaks`).
 
+## Hooks
+
+- Git pre-commit (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files and stages the result, then runs ESLint and ruff check on them, `tsc` and `ty` on the whole project, and gitleaks on the staged changes. No tests, so it stays quick.
+- Claude Code (`.claude/settings.json`, scripts in `scripts/hooks/`): when a turn ends, `npm run check:quick` runs; if it fails, the stop is blocked once with the output so the failure gets fixed. Any edit to a `.env` file, through the file tools or a shell command, is refused.
+
 ## Tests
 
 - `npm test` runs every suite: unit (Vitest), API (pytest) and end-to-end (Playwright, needs Chrome). It runs all three even if one fails, prints a summary, and exits non-zero if any failed.
