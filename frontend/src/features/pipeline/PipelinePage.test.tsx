@@ -198,6 +198,35 @@ test("down arrow reorders a deal inside its column", async () => {
   expect(screen.queryByText(/moved to/)).not.toBeInTheDocument();
 });
 
+test("two quick moves are saved one after the other, in the order they were made", async () => {
+  // The first save hangs until released, like a slow server. Sent side by side, the second move could be
+  // applied first, and the board would end in the wrong order after the refresh.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  fakeBoard([harbor, birch, cedar], async ({ body }) => {
+    if (moves().length === 1) await held;
+    return { ...harbor, ...(body as object) };
+  });
+  const { user } = await openBoard();
+
+  await pickUp(user, "Harbor rollout");
+  await user.keyboard("{ArrowDown}");
+  await user.keyboard("[Space]");
+  await waitFor(() => expect(cardsIn("new")).toEqual(["Birch fleet", "Harbor rollout"]));
+  await pickUp(user, "Harbor rollout");
+  await user.keyboard("{ArrowUp}");
+  await user.keyboard("[Space]");
+  await waitFor(() => expect(cardsIn("new")).toEqual(["Harbor rollout", "Birch fleet"]));
+
+  expect(moves()).toHaveLength(1); // the second save waits for the first
+  release();
+  await waitFor(() => expect(moves()).toHaveLength(2));
+  expect(moves().map((m) => m.body)).toEqual([
+    { stage: "new", index: 1 },
+    { stage: "new", index: 0 },
+  ]);
+});
+
 test("dropping a deal where it started saves nothing", async () => {
   fakeBoard([harbor, birch, cedar]);
   const { user } = await openBoard();

@@ -52,6 +52,9 @@ export function PipelinePage() {
   const columnsRef = useRef<Columns | null>(null);
   const start = useRef<{ snapshot: Columns; stage: Stage; index: number; deal: Deal } | null>(null);
   const pending = useRef(0);
+  // Saves go to the server one at a time, in the order the moves were made. Each move's index assumes the moves
+  // before it are already saved; sent side by side, the server could apply them in the other order.
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const ready = columns !== null;
 
   // Drag handlers run outside render, so they read the latest columns through a ref kept current after each commit.
@@ -172,7 +175,9 @@ export function PipelinePage() {
     setFlashId(id);
     pending.current += 1;
     try {
-      const saved = await moveDeal(id, stage, index);
+      const save = saveQueue.current.then(() => moveDeal(id, stage, index));
+      saveQueue.current = save.catch(() => undefined); // a failed save doesn't hold back the next one
+      const saved = await save;
       if (stage !== began.stage) {
         toast.success(`${saved.name} moved to ${stageLabel(saved.stage)}. Probability is now ${saved.probability}%.`);
       }
