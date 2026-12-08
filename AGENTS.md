@@ -13,7 +13,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Only read the folder for the current change, the one named after the branch you're on. The other folders are history: don't read them or treat them as requirements.
 
-When a change is done, update `docs/spec.md` so it describes the product with the change in it, and update `docs/STATUS.md`.
+When a change is done, update `docs/spec.md` so it describes the product with the change in it, and update `docs/STATUS.md`. Don't write git state ("not committed yet", "pushed") into STATUS.md: the person commits, and the line goes stale at once. Where the build departs from `plan.md`, say so in that phase's STATUS row.
 
 ## Checks
 
@@ -27,7 +27,7 @@ When a change is done, update `docs/spec.md` so it describes the product with th
 ## Hooks
 
 - Git pre-commit (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files and stages the result, then runs ESLint and ruff check on them, `tsc` and `ty` on the whole project, and gitleaks on the staged changes. No tests, so it stays quick.
-- Claude Code (`.claude/settings.json`, scripts in `scripts/hooks/`): when a turn ends, `npm run check:quick` runs; if it fails, the stop is blocked once with the output so the failure gets fixed. Any edit to a `.env` file, through the file tools or a shell command, is refused.
+- Claude Code (`.claude/settings.json`, scripts in `scripts/hooks/`): when a turn ends, `npm run check:quick` runs from the repo root (whatever folder the shell is in); if it fails, the stop is blocked once with the output so the failure gets fixed. Any edit to a `.env` file, through the file tools or a shell command, is refused.
 
 ## Tests
 

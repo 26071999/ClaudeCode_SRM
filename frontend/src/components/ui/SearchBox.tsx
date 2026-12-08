@@ -20,7 +20,7 @@ export function SearchBox({
   return (
     <label
       className={cn(
-        "flex h-[38px] w-[260px] items-center gap-2 rounded-[10px] bg-panel px-3 text-ink-muted shadow-panel transition focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,white)]",
+        "flex h-[38px] w-[260px] items-center gap-2 rounded-[10px] bg-panel px-3 text-ink-muted shadow-panel transition focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,var(--color-white))]",
         className,
       )}
     >

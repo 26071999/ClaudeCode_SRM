@@ -161,7 +161,7 @@ function TypePicker({ selected, registration }: { selected: ActivityType; regist
           <label
             key={key}
             className={cn(
-              "flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-page text-sm font-semibold transition has-[:focus-visible]:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,white)]",
+              "flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-page text-sm font-semibold transition has-[:focus-visible]:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-sea-green)_45%,var(--color-white))]",
               selected === key && "bg-sea-green/25",
             )}
           >

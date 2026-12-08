@@ -47,6 +47,11 @@ test("no hex, rgb or hsl colours outside app.css", () => {
   expect(filesMatching(/\b(rgba?|hsla?|oklch|oklab)\(/)).toEqual([]);
 });
 
+test("no CSS colour names inside arbitrary values; use var(--color-...)", () => {
+  // e.g. color-mix(in_srgb,var(--color-sea-green)_45%,white) skips the tokens, as hex would.
+  expect(filesMatching(/[_,(](white|black)[_,)\]]/i)).toEqual([]);
+});
+
 test("body and secondary text use ink and ink-muted, not Midnight and Slate", () => {
   expect(filesMatching(/\btext-slate\b/)).toEqual([]);
   expect(filesMatching(/var\(--color-(slate|midnight|sea-mist)\)/)).toEqual([]);

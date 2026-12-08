@@ -49,7 +49,7 @@ export function DealCard({ deal, onOpen, flash }: { deal: Deal; onOpen: (deal: D
         ref={setNodeRef}
         style={style}
         data-testid="drop-slot"
-        className="h-[72px] rounded-xl bg-sea-green/16 shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-sea-green)_50%,white)]"
+        className="h-[72px] rounded-xl bg-sea-green/16 shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-sea-green)_50%,var(--color-white))]"
       />
     );
   }
