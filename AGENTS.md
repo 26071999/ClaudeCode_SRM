@@ -8,6 +8,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Follow them in every change.
 - `docs/STATUS.md`: what's done so far
+- `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge.
 - `docs/changes/<branch name>/`: one folder per change, holding its `intent.md` (what the change is for) and `plan.md` (how it gets built). The MVP's are in `docs/changes/mvp/`.
 
 Only read the folder for the current change, the one named after the branch you're on. The other folders are history: don't read them or treat them as requirements.
