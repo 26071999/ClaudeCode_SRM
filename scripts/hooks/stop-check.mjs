@@ -4,6 +4,7 @@
 // so it can never loop forever.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const MAX_CHARS = 6000;
 
@@ -20,7 +21,15 @@ const stripColours = (text) => text.replace(/\x1b\[[0-9;]*m/g, "");
 
 if (readPayload().stop_hook_active) process.exit(0);
 
-const result = spawnSync("npm run check:quick", { shell: true, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+// Run from the repo root: the session's shell may have moved into a workspace (e.g. frontend/), where the script
+// doesn't exist.
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
+const result = spawnSync("npm run check:quick", {
+  cwd: repoRoot,
+  shell: true,
+  encoding: "utf8",
+  maxBuffer: 64 * 1024 * 1024,
+});
 if (result.status === 0) process.exit(0);
 
 const output = stripColours(`${result.stdout ?? ""}${result.stderr ?? ""}`);
