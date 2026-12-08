@@ -18,7 +18,7 @@ The data lives in `backend/data/accountable.db`. After an API change, run `npm r
 
 MVP done (2026-12-07). Every phase in `docs/changes/mvp/plan.md` is built, `npm run check` passes (formatting, lint, types, secrets, and 261 unit, 114 API, 22 end-to-end tests) and the hands-on pass is recorded below. The findings of both 2026-12-07 reviews are fixed.
 
-Dark mode (branch `dark-mode`, 2026-12-08): intent agreed and `docs/spec.md` updated to describe the product with dark mode in it. No code yet; next is `docs/changes/dark-mode/plan.md`.
+Dark mode (branch `dark-mode`, 2026-12-08): intent agreed and `docs/spec.md` updated to describe the product with dark mode in it. `docs/changes/dark-mode/plan.md` written (5 phases). No code yet; next is Phase 0, the light-mode baseline.
 
 ## Progress log
 
@@ -26,6 +26,7 @@ Newest first.
 
 | Date | Stage | What happened |
 |---|---|---|
+| 2026-12-08 | Dark mode: plan | `docs/changes/dark-mode/plan.md` written: files that change (frontend only, no new dependency), five phases (0: light-mode pixel baseline, 1: colour roles with light values, 2: dark values, 3: toggle and saved choice, 4: proof and hand-over), 12 risks with how each is handled, and the proof (unit tests for `theme.ts`, the toggle, token contrast and token usage; a new `e2e/theme.spec.ts` for the toggle, the reload, no flash and every section; the four screenshots). No code changed. |
 | 2026-12-08 | Dark mode: intent and spec | `docs/changes/dark-mode/intent.md` written, with three decisions: the toggle sits in the top bar, the choice is saved in the browser's `localStorage`, and dark surfaces follow the brand skill exactly (`#04232E` page, black panels). `docs/spec.md` updated for the product with dark mode: concerns 17 to 19 (dark surfaces, colour names split from colour roles, where the mode is saved), concerns 2 and 3 and R6.9 extended for dark, new R8.5, and the colour tokens split into fixed brand colours and role tokens with light and dark values (all dark text 7:1 or better on black and on the page, worked out by script). Frontend, repository layout and test sections describe the inline start-up script, `lib/theme.ts`, `ThemeToggle` and the new tests. No code changed. |
 | 2026-12-08 | Line endings: `.gitattributes` | `npm run check:quick` failed on Prettier for `frontend/src/main.tsx`, whose content matched the commit. Cause: Git's system `core.autocrlf=true` wrote CRLF into the working copy when Git touched the file (78 working files had CRLF, while the repo holds LF), and Prettier expects LF. New `.gitattributes` (`* text=auto eol=lf`) makes Git check out LF on every machine; the working files were converted to LF with no content change. Prettier's rules unchanged. `npm run check:quick` passes. |
 | 2026-12-08 | Improve the harness | New `docs/IMPROVE.md`: a four-step pass run at Deploy, after the review fixes and before the merge (look at what went wrong, turn a mistake seen twice into a rule or a check, remove what is out of date, improve the file itself). AGENTS.md lists it under "Where to find things". No code changed. |
