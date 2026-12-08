@@ -21,6 +21,7 @@ When a change is done, update `docs/spec.md` so it describes the product with th
 - `npm run format` fixes the formatting.
 - Run `npm run check` before calling a piece of work done, and fix what it finds without weakening a rule. If a rule doesn't suit the project, ask first.
 - gitleaks must be installed and on the PATH (on Windows: `winget install Gitleaks.Gitleaks`).
+- CI (`.github/workflows/ci.yml`) runs on every push: gitleaks first, then `npm run check`. On failure the Playwright report is uploaded as an artifact.
 
 ## Hooks
 
