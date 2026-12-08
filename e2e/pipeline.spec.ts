@@ -45,8 +45,9 @@ test("dragging within a column, to the top and to the bottom, survives a reload"
   await expect.poll(() => cardNames(page, "qualified")).toEqual([last, ...start.slice(0, -1)]);
 
   const top = (await cardNames(page, "qualified"))[0];
-  const box = (await columnCards(page, "qualified").last().boundingBox())!;
-  await drag(page, card(page, top), columnCards(page, "qualified").last(), { offsetY: box.height - 4 });
+  // Aim near the top of the last card, not its bottom edge: picking up a card swaps it for the shorter 72px slot,
+  // so the cards below move up (41px for a late card). A point near the bottom then lands below the column.
+  await drag(page, card(page, top), columnCards(page, "qualified").last());
   await drop(page);
   await expect.poll(async () => (await cardNames(page, "qualified")).at(-1)).toBe(top);
 
