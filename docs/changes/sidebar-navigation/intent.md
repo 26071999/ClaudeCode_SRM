@@ -29,7 +29,7 @@ Improve the application-wide sidebar navigation with a clean, modern UI that pro
 Settled after reading the intent against `docs/spec.md`.
 
 1. **How the sidebar expands and collapses.** Today the rail is a fixed 88px icon rail with no expand/collapse. The new sidebar has a toggle button at the bottom of the rail. Expanded is about 220px, with icon and label side by side; collapsed is about 72px, icons only, each with its full name as a tooltip. It starts expanded. The choice is saved in the browser's `localStorage`, the same way the light/dark mode is (concern 19), so it survives a reload and `npm run seed` doesn't reset it.
-2. **What replaces the breadcrumb.** Nothing. The top bar keeps only the search box, the light/dark toggle and the "Add deal" button, with the search moving to the left. The headings on each page and record page say where you are. The browser tab title keeps naming the page or record. This replaces R4.6 and the "where you are" part of R8.1.
+2. **What replaces the breadcrumb.** Nothing. The top bar keeps only the search box, the light/dark toggle and the "Add deal" button, with the search moving to the left. The headings on each page and record page say where you are. Record pages keep naming the browser tab ("Harbor Health · Accountable"). This replaces R4.6 and the "where you are" part of R8.1.
 3. **Which Add deal button goes.** Only the "Add deal" button on the Deals table page. The organization page's "Add deal" (which fills in that organization) and the "+ Add deal" button in each pipeline column (which fills in the stage) stay, because they carry context the top bar button doesn't.
 
 ## Not in this change
