@@ -110,11 +110,23 @@ test("a server failure shows an error instead of the table", async () => {
   expect(await screen.findByText("Database is down")).toBeInTheDocument();
 });
 
-test("Add deal sends the new deal and says where it went", async () => {
+test("the Deals page has no Add deal button of its own", async () => {
+  serve();
+  await openDeals();
+  const main = screen.getByRole("main");
+  const outsideTopBar = within(main)
+    .getAllByRole("button", { name: "Add deal" })
+    .filter((b) => !b.closest("main > header"));
+  expect(outsideTopBar).toEqual([]);
+});
+
+test("the top bar's Add deal sends the new deal and says where it went", async () => {
   const user = userEvent.setup();
   serve({ "POST /api/deals": aDeal({ id: 9, name: "Oak expansion", stage: "new" }) });
   await openDeals();
-  await user.click(screen.getAllByRole("button", { name: "Add deal" }).at(-1)!);
+  await user.click(
+    within(document.querySelector<HTMLElement>("main > header")!).getByRole("button", { name: "Add deal" }),
+  );
   const drawer = await screen.findByRole("dialog", { name: "Add deal" });
   await user.type(within(drawer).getByLabelText("Deal name"), "Oak expansion");
   await user.type(within(drawer).getByLabelText("Value (USD)"), "2500");

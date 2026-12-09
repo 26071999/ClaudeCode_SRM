@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { drawer, topBar } from "./helpers";
+import { drawer, sidebar, topBar } from "./helpers";
 import { DB_PATH } from "./playwright.config";
 
 // Light and dark mode (R8.5): the top-bar toggle, the saved choice and every section following it.
@@ -14,7 +14,6 @@ const WHITE = "rgb(255, 255, 255)";
 
 const html = (page: Page) => page.locator("html");
 const toggle = (page: Page) => topBar(page).getByRole("button", { name: /^Switch to (dark|light) mode$/ });
-const rail = (page: Page) => page.getByRole("navigation", { name: "Main" });
 // The first panel on the page (the dashboard's Midnight summary band is not a panel).
 const aPanel = (page: Page) => page.locator('main section:not([aria-label="Summary"])').first();
 
@@ -98,12 +97,12 @@ test("every section, record page, drawer and dialog follows dark mode", async ({
     ["Deals", page.getByRole("row", { name: "Treasury reports" })],
     ["Dashboard", page.getByTestId("tile-open")],
   ] as const) {
-    await rail(page).getByRole("link", { name: link }).click();
+    await sidebar(page).getByRole("link", { name: link }).click();
     await expect(ready).toBeVisible();
     await expectDarkPanels(page);
   }
 
-  await rail(page).getByRole("link", { name: "Deals" }).click();
+  await sidebar(page).getByRole("link", { name: "Deals" }).click();
   await page.getByRole("row", { name: "Treasury reports" }).getByRole("cell").first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Treasury reports" })).toBeVisible();
   await expectDarkPanels(page);
@@ -114,7 +113,7 @@ test("every section, record page, drawer and dialog follows dark mode", async ({
   await page.keyboard.press("Escape");
   await expect(drawer(page)).toBeHidden();
 
-  await rail(page).getByRole("link", { name: "Deals" }).click();
+  await sidebar(page).getByRole("link", { name: "Deals" }).click();
   await page.getByRole("button", { name: "Delete Treasury reports" }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toBeVisible();
@@ -126,8 +125,8 @@ test("every section, record page, drawer and dialog follows dark mode", async ({
 test("dark mode stays on through navigation and a data reset", async ({ page }) => {
   await page.goto("/");
   await toggle(page).click();
-  await rail(page).getByRole("link", { name: "Pipeline" }).click();
-  await rail(page).getByRole("link", { name: "Contacts" }).click();
+  await sidebar(page).getByRole("link", { name: "Pipeline" }).click();
+  await sidebar(page).getByRole("link", { name: "Contacts" }).click();
   await expectMode(page, "dark");
 
   execFileSync("uv", ["run", "python", "-m", "accountable.seed", "--reset"], {

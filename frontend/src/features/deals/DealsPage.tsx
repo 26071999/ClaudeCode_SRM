@@ -1,7 +1,5 @@
-import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { Button } from "../../components/ui/Button";
 import { type ColumnDef, DataTable, orderSort } from "../../components/ui/DataTable";
 import { LoadError, Loading } from "../../components/ui/Loading";
 import { Money } from "../../components/ui/Money";
@@ -11,7 +9,6 @@ import { SearchBox } from "../../components/ui/SearchBox";
 import { StopLink } from "../../components/ui/StopLink";
 import { TablePanel } from "../../components/ui/TablePanel";
 import { dateLong } from "../../lib/format";
-import { useAddDeal } from "./AddDealDrawer";
 import { DealDrawer } from "./DealDrawer";
 import { DeleteDealDialog } from "./DeleteDealDialog";
 import { type Deal, useDeals } from "./hooks";
@@ -31,7 +28,6 @@ export function CloseDate({ deal }: { deal: Pick<Deal, "close_date" | "is_late">
 export function DealsPage() {
   const navigate = useNavigate();
   const deals = useDeals();
-  const addDeal = useAddDeal();
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Deal | null>(null);
   const [deleting, setDeleting] = useState<Deal | null>(null);
@@ -130,15 +126,7 @@ export function DealsPage() {
       <TablePanel
         title="Deals"
         count={deals.data.length}
-        tools={
-          <>
-            <SearchBox value={search} onChange={setSearch} placeholder="Search deals" />
-            <Button onClick={() => addDeal.open()}>
-              <Plus size={16} strokeWidth={2.5} aria-hidden />
-              Add deal
-            </Button>
-          </>
-        }
+        tools={<SearchBox value={search} onChange={setSearch} placeholder="Search deals" />}
       >
         <DataTable
           data={deals.data}

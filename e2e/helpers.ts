@@ -44,3 +44,4 @@ export async function cardNames(page: Page, stage: string) {
 export const dollars = (text: string | null) => Number((text ?? "").replace(/[^0-9.-]/g, ""));
 
 export const topBar = (page: Page) => page.locator("main > header");
+export const sidebar = (page: Page) => page.getByRole("navigation", { name: "Main" });

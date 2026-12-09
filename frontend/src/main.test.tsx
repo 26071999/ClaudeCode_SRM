@@ -14,6 +14,5 @@ test("the entry point mounts the app into #root", async () => {
     await import("./main");
   });
 
-  expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
-  expect(root).toContainElement(screen.getByRole("navigation", { name: "Breadcrumb" }));
+  expect(root).toContainElement(await screen.findByRole("navigation", { name: "Main" }));
 });

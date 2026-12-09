@@ -13,8 +13,9 @@ export function RevenueLine({ months }: { months: Dashboard["months"] }) {
   return (
     <Panel>
       <PanelHeader title="Revenue won, last 12 months" sub={`${money(total)} in the last 12 months`} />
-      <div className="h-[250px]" data-testid="revenue-chart">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[250px] overflow-hidden" data-testid="revenue-chart">
+        {/* Redraw once the sidebar has finished sliding (200ms), not on every frame; the box clips it meanwhile. */}
+        <ResponsiveContainer width="100%" height="100%" debounce={250}>
           <AreaChart data={months} margin={{ top: 24, right: 12, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="revenue-fade" x1="0" y1="0" x2="0" y2="1">

@@ -88,6 +88,6 @@ test.each(["/", "/organizations", "/organizations/1"])("the top bar on %s has th
   const harbor = anOrganization();
   fakeApi({ "GET /api/organizations": [harbor], "GET /api/organizations/:id": { ...harbor, contacts: [], deals: [] } });
   await renderApp(url);
-  const topBar = screen.getByRole("navigation", { name: "Breadcrumb" }).parentElement!;
+  const topBar = document.querySelector<HTMLElement>("main > header")!;
   expect(within(topBar).getByRole("button", { name: "Switch to dark mode" })).toBeInTheDocument();
 });

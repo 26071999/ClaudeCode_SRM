@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { drawer, uid } from "./helpers";
+import { drawer, topBar, uid } from "./helpers";
 
 test("add, edit the stage, search, sort and delete a deal", async ({ page }) => {
   const name = `Rooftop sensors ${uid()}`;
@@ -15,7 +15,9 @@ test("add, edit the stage, search, sort and delete a deal", async ({ page }) => 
     "Close date",
   ]);
 
-  await page.locator("main > :not(header)").getByRole("button", { name: "Add deal" }).click();
+  // The Deals page has no Add deal of its own; the top bar's button adds deals (concern 21).
+  await expect(page.locator("main > :not(header)").getByRole("button", { name: "Add deal" })).toHaveCount(0);
+  await topBar(page).getByRole("button", { name: "Add deal" }).click();
   await drawer(page).getByLabel("Deal name").fill(name);
   await expect(drawer(page).getByLabel("Probability (%)")).toHaveValue("20");
   await drawer(page).getByLabel("Value (USD)").fill("12500");

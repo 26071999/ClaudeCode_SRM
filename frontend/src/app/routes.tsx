@@ -10,29 +10,19 @@ import { OrganizationsPage } from "../features/organizations/OrganizationsPage";
 import { PipelinePage } from "../features/pipeline/PipelinePage";
 import { Layout } from "./Layout";
 
-const crumb = (label: string, to?: string) => ({ label, to });
-
 export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <DashboardPage />, handle: { crumbs: [crumb("Dashboard")] } },
-      { path: "pipeline", element: <PipelinePage />, handle: { crumbs: [crumb("Pipeline")] } },
-      { path: "deals", element: <DealsPage />, handle: { crumbs: [crumb("Deals")] } },
-      { path: "deals/:id", element: <DealPage />, handle: { crumbs: [crumb("Deals", "/deals"), crumb("Deal")] } },
-      { path: "contacts", element: <ContactsPage />, handle: { crumbs: [crumb("Contacts")] } },
-      {
-        path: "contacts/:id",
-        element: <ContactPage />,
-        handle: { crumbs: [crumb("Contacts", "/contacts"), crumb("Contact")] },
-      },
-      { path: "organizations", element: <OrganizationsPage />, handle: { crumbs: [crumb("Organizations")] } },
-      {
-        path: "organizations/:id",
-        element: <OrganizationPage />,
-        handle: { crumbs: [crumb("Organizations", "/organizations"), crumb("Organization")] },
-      },
-      { path: "*", element: <NotFound />, handle: { crumbs: [crumb("Not found")] } },
+      { index: true, element: <DashboardPage /> },
+      { path: "pipeline", element: <PipelinePage /> },
+      { path: "deals", element: <DealsPage /> },
+      { path: "deals/:id", element: <DealPage /> },
+      { path: "contacts", element: <ContactsPage /> },
+      { path: "contacts/:id", element: <ContactPage /> },
+      { path: "organizations", element: <OrganizationsPage /> },
+      { path: "organizations/:id", element: <OrganizationPage /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

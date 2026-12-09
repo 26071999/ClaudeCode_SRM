@@ -1,53 +1,27 @@
-import { render, screen } from "@testing-library/react";
-import { PageTitleProvider, usePageTitle, usePageTitleValue } from "./pageTitle";
+import { render } from "@testing-library/react";
+import { usePageTitle } from "./pageTitle";
 
 function RecordPage({ name }: { name?: string }) {
   usePageTitle(name);
   return null;
 }
 
-function ShownTitle() {
-  return <p>Title: {usePageTitleValue() ?? "none"}</p>;
-}
-
-function App({ name, showPage = true }: { name?: string; showPage?: boolean }) {
-  return (
-    <PageTitleProvider>
-      <ShownTitle />
-      {showPage && <RecordPage name={name} />}
-    </PageTitleProvider>
-  );
-}
-
 beforeEach(() => {
   document.title = "Accountable";
 });
 
-test("a record page names itself in the top bar and the browser tab", () => {
-  render(<App name="Harbor Health" />);
-  expect(screen.getByText("Title: Harbor Health")).toBeInTheDocument();
+test("a record page names the browser tab", () => {
+  render(<RecordPage name="Harbor Health" />);
   expect(document.title).toBe("Harbor Health · Accountable");
 });
 
 test("while the record is still loading, nothing changes", () => {
-  render(<App />);
-  expect(screen.getByText("Title: none")).toBeInTheDocument();
+  render(<RecordPage />);
   expect(document.title).toBe("Accountable");
 });
 
 test("leaving the page puts the plain title back", () => {
-  const { rerender } = render(<App name="Harbor Health" />);
-  rerender(<App name="Harbor Health" showPage={false} />);
-  expect(screen.getByText("Title: none")).toBeInTheDocument();
+  const { unmount } = render(<RecordPage name="Harbor Health" />);
+  unmount();
   expect(document.title).toBe("Accountable");
-});
-
-test("outside a provider the title is simply absent", () => {
-  render(
-    <>
-      <ShownTitle />
-      <RecordPage name="Ignored" />
-    </>,
-  );
-  expect(screen.getByText("Title: none")).toBeInTheDocument();
 });

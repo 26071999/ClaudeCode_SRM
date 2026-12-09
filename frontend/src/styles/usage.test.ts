@@ -23,10 +23,10 @@ const sources = sourceFiles(srcDir).map((file) => ({
 /** Files whose text matches the pattern, by path under src/. */
 const filesMatching = (pattern: RegExp) => sources.filter((f) => pattern.test(f.text)).map((f) => f.name);
 
-// The Midnight surfaces (rail, summary band, toasts and tooltips) stay Midnight in both modes.
+// The Midnight surfaces (sidebar, summary band, toasts and tooltips) stay Midnight in both modes.
 const MIDNIGHT_SURFACES = [
   "app/Layout.tsx",
-  "app/Rail.tsx",
+  "app/Sidebar.tsx",
   "components/ui/Tip.tsx",
   "features/dashboard/ChartTooltip.tsx",
   "features/dashboard/SummaryBand.tsx",
@@ -55,10 +55,10 @@ test("no CSS colour names inside arbitrary values; use var(--color-...)", () => 
 test("body and secondary text use ink and ink-muted, not Midnight and Slate", () => {
   expect(filesMatching(/\btext-slate\b/)).toEqual([]);
   expect(filesMatching(/var\(--color-(slate|midnight|sea-mist)\)/)).toEqual([]);
-  // Midnight text is kept only on brand fills (Sea Green buttons, the checked box, the rail mark, the toast action).
+  // Midnight text is kept only on brand fills (Sea Green buttons, the checked box, the sidebar mark, the toast action).
   expect(filesMatching(/\btext-midnight\b/)).toEqual([
     "app/Layout.tsx",
-    "app/Rail.tsx",
+    "app/Sidebar.tsx",
     "components/ui/Button.tsx",
     "components/ui/Checkbox.tsx",
   ]);

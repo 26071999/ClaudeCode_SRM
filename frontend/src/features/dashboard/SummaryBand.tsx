@@ -82,40 +82,43 @@ export function SummaryBand({ data, now = new Date() }: { data: Dashboard; now?:
           {lateTagline(t.late_count)}
         </p>
       </div>
-      <div className="grid grid-cols-4 gap-3">
-        <Tile
-          to="/pipeline"
-          dot="bg-sea-green"
-          label="Open pipeline"
-          figure={money(t.open_value)}
-          sub={plural(t.open_count, "open deal")}
-          testId="tile-open"
-        />
-        <Tile
-          to="/pipeline"
-          dot="bg-marigold"
-          label="Expected revenue"
-          figure={money(t.expected_revenue)}
-          sub="Value × probability"
-          testId="tile-expected"
-        />
-        <Tile
-          to="/pipeline#won"
-          dot="bg-coral"
-          label="Won this month"
-          figure={money(t.won_this_month)}
-          sub={change}
-          testId="tile-won"
-        />
-        <Tile
-          onClick={() => document.getElementById("followups")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          dot="bg-raspberry"
-          label="Follow-ups overdue"
-          figure={String(t.overdue_count)}
-          danger={t.overdue_count > 0}
-          sub={t.oldest_overdue_days ? `Oldest is ${plural(t.oldest_overdue_days, "day")} late` : "All on time"}
-          testId="tile-overdue"
-        />
+      {/* Four tiles in a row need about 760px; with less room they go two by two, so no figure spills out. */}
+      <div className="@container">
+        <div className="grid grid-cols-2 gap-3 @min-[760px]:grid-cols-4">
+          <Tile
+            to="/pipeline"
+            dot="bg-sea-green"
+            label="Open pipeline"
+            figure={money(t.open_value)}
+            sub={plural(t.open_count, "open deal")}
+            testId="tile-open"
+          />
+          <Tile
+            to="/pipeline"
+            dot="bg-marigold"
+            label="Expected revenue"
+            figure={money(t.expected_revenue)}
+            sub="Value × probability"
+            testId="tile-expected"
+          />
+          <Tile
+            to="/pipeline#won"
+            dot="bg-coral"
+            label="Won this month"
+            figure={money(t.won_this_month)}
+            sub={change}
+            testId="tile-won"
+          />
+          <Tile
+            onClick={() => document.getElementById("followups")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            dot="bg-raspberry"
+            label="Follow-ups overdue"
+            figure={String(t.overdue_count)}
+            danger={t.overdue_count > 0}
+            sub={t.oldest_overdue_days ? `Oldest is ${plural(t.oldest_overdue_days, "day")} late` : "All on time"}
+            testId="tile-overdue"
+          />
+        </div>
       </div>
     </section>
   );

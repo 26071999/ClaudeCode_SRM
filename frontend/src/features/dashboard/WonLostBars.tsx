@@ -25,8 +25,9 @@ export function WonLostBars({ months }: { months: Dashboard["months"] }) {
   return (
     <Panel>
       <PanelHeader title="Deals won and lost" action={<Legend />} />
-      <div className="h-[240px]" data-testid="wonlost-chart">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[240px] overflow-hidden" data-testid="wonlost-chart">
+        {/* Redraw once the sidebar has finished sliding (200ms), not on every frame; the box clips it meanwhile. */}
+        <ResponsiveContainer width="100%" height="100%" debounce={250}>
           <BarChart data={months} barGap={2} barCategoryGap="28%" margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
             <CartesianGrid vertical={false} stroke={chartColors.grid} strokeDasharray="3 4" strokeOpacity={0.7} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />

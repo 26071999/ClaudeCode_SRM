@@ -78,3 +78,24 @@ test("charts: funnel bars, tooltips and pie hover", async ({ page }) => {
   await expect(centre).not.toContainText("Total won");
   await expect(centre).toContainText("% of revenue");
 });
+
+test.describe("at the 1280px minimum width with the sidebar expanded", () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test("tile figures stay inside their tiles and the industry legend keeps its names", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveAttribute("data-state", "expanded");
+    for (const id of ["tile-open", "tile-expected", "tile-won", "tile-overdue"]) {
+      const figure = page.getByTestId(id);
+      await expect(figure).toBeVisible();
+      // A figure wider than its box spills out of the tile.
+      expect(await figure.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    const legend = page.getByRole("list", { name: "Industries" });
+    for (const name of await legend.locator("li > span.truncate").all()) {
+      expect(await name.evaluate((el) => el.clientWidth >= el.scrollWidth && el.clientWidth > 0)).toBe(true);
+    }
+    // Nothing on the page is wider than the main area.
+    expect(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+});
