@@ -27,7 +27,14 @@ When a change is done, update `docs/spec.md` so it describes the product with th
 ## Hooks
 
 - Git pre-commit (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files and stages the result, then runs ESLint and ruff check on them, `tsc` and `ty` on the whole project, and gitleaks on the staged changes. No tests, so it stays quick.
-- Claude Code (`.claude/settings.json`, scripts in `scripts/hooks/`): when a turn ends, `npm run check:quick` runs from the repo root (whatever folder the shell is in); if it fails, the stop is blocked once with the output so the failure gets fixed. Any edit to a `.env` file, through the file tools or a shell command, is refused.
+- Claude Code (`.claude/settings.json`, scripts in `scripts/hooks/`): when a turn ends, `npm run check:quick` runs from the repo root (whatever folder the shell is in); if it fails, the stop is blocked once with the output so the failure gets fixed. If it passes and the branch has changed since the last review (files that differ from `master`, fingerprinted in `.git/claude-review-stamp.json`), the stop is blocked once to run the `reviewer` subagent, plus `ui-check` when non-test files under `frontend/src/` changed; the findings go to the person and nothing is fixed unless they ask. Delete the stamp file to force a fresh review. Any edit to a `.env` file, through the file tools or a shell command, is refused.
+
+## Subagents
+
+Project subagents live in `.claude/agents/`. Both run on Sonnet and only report; neither changes code or commits. Their hooks use `onFailure: block`, so if a guard script itself fails, the tool call is refused.
+
+- `reviewer`: reviews the branch's changes against `docs/REVIEW.md` and reports findings by severity. A PreToolUse hook in its frontmatter (`scripts/hooks/agent-guard-reviewer-readonly.mjs`) enforces read-only: Bash runs only allowlisted read commands (`git diff`/`log`/`show`/`status`/..., `grep`, `rg`, `cat`, `head`, `sed -n`, `find`, ...), with no redirects, `--output`, `sed -i` or `find -delete`, and no tool may touch a `.env` file.
+- `ui-check`: opens each page of the running app (`npm run dev`) with the Playwright MCP server, screenshots it into `.playwright-mcp/` (git-ignored), and reports anything off-brand (brand skill) or broken (`docs/spec.md`). A PreToolUse hook in its frontmatter (`scripts/hooks/agent-guard-playwright-folder.mjs`) keeps screenshots inside `.playwright-mcp/` and refuses typing, uploads, drags, running code, Enter, clicks on save or delete style buttons, and `browser_evaluate` code that writes. The click check goes by the button's name, so it is a strong guard, not a perfect one.
 
 ## Tests
 
