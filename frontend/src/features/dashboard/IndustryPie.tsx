@@ -74,7 +74,9 @@ export function IndustryPie({ pie }: { pie: Dashboard["industries"] }) {
                   )}
                 >
                   <i className="size-3 rounded-[4px]" style={{ background: colorOf(s.name, i) }} />
-                  <span className="truncate">{s.name}</span>
+                  <span className="truncate" data-testid="industry-name">
+                    {s.name}
+                  </span>
                   <span className="num font-semibold">{money(s.value)}</span>
                   <span className="num w-9 text-right text-xs text-ink-muted">{Math.round(s.share_pct)}%</span>
                 </li>

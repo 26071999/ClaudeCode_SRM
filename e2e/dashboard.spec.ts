@@ -92,7 +92,8 @@ test.describe("at the 1280px minimum width with the sidebar expanded", () => {
       expect(await figure.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     }
     const legend = page.getByRole("list", { name: "Industries" });
-    for (const name of await legend.locator("li > span.truncate").all()) {
+    await expect(legend.getByTestId("industry-name").first()).toBeVisible();
+    for (const name of await legend.getByTestId("industry-name").all()) {
       expect(await name.evaluate((el) => el.clientWidth >= el.scrollWidth && el.clientWidth > 0)).toBe(true);
     }
     // Nothing on the page is wider than the main area.

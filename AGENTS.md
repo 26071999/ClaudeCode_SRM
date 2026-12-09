@@ -35,3 +35,4 @@ When a change is done, update `docs/spec.md` so it describes the product with th
 - One suite at a time: `npm run test:unit`, `npm run test:api`, `npm run test:e2e`.
 - Run `npm test` before calling a piece of work done, and fix failures until it passes.
 - E2e uses its own ports (8001, 5174) and database, so it can run while `npm run dev` is running.
+- Tests find elements by role, label, text or test id, never by the app's own styling classes. `frontend/src/test/selectors.test.ts` fails if a unit or e2e test does; only library classes (`recharts-`, `lucide-`) are allowed.
